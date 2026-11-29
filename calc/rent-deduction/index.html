@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6f52">
+<title>2026 연말정산 월세 세액공제 계산기</title>
+<style>
+  :root{
+    --ink:#12211b; --ink2:#43574d; --mint:#eaf6ef; --mint2:#d8ecdf;
+    --green:#2f6f52; --green2:#3f8a67; --line:#e0ebe4; --warn:#b4552f; --warnbg:#fdf1ea;
+    --card:#ffffff; --bg:#f7fbf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.62; -webkit-text-size-adjust:100%;
+    padding:14px 12px 22px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  .eyebrow{margin:0 0 2px;font-size:12px;letter-spacing:.02em;color:var(--green2);font-weight:700}
+  h1{margin:0 0 6px;font-size:21px;line-height:1.32;letter-spacing:-.02em}
+  .sub{margin:0 0 14px;font-size:13.5px;color:var(--ink2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(24,58,42,.045)}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:1fr 1fr 1fr} }
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+  label .u{font-weight:500;color:#7b8f84}
+  input[type=number],select{
+    width:100%;margin-top:5px;padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink);
+    border:1px solid #d9e6de;border-radius:11px;background:#fbfdfc;appearance:none;
+  }
+  input[type=number]:focus,select:focus{outline:2px solid var(--green2);outline-offset:1px;background:#fff}
+  select{background-image:linear-gradient(45deg,transparent 50%,#7b8f84 50%),linear-gradient(135deg,#7b8f84 50%,transparent 50%);
+    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+  details{margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green);list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-weight:700}
+  details[open] summary::before{content:"－"}
+  details .grid{margin-top:10px}
+  .chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .chk input{margin:2px 0 0;width:17px;height:17px;accent-color:var(--green);flex:0 0 auto}
+  button#go{
+    display:block;width:100%;margin-top:13px;padding:14px 16px;font-size:16.5px;font-weight:800;letter-spacing:-.01em;
+    color:#fff;background:var(--green);border:0;border-radius:13px;cursor:pointer;font-family:inherit;
+    box-shadow:0 3px 0 #245740;
+  }
+  button#go:active{transform:translateY(2px);box-shadow:0 1px 0 #245740}
+  .hint{margin:8px 2px 0;font-size:12px;color:#7b8f84}
+  #out[hidden]{display:none}
+  .kpi{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .kpi{grid-template-columns:1fr 1fr} }
+  .box{border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:#fbfdfc}
+  .box.mint{background:var(--mint);border-color:#cfe6d8}
+  .box .t{font-size:12px;font-weight:800;color:var(--green);margin:0 0 3px}
+  .box .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .box .d{font-size:12.5px;color:var(--ink2);margin:4px 0 0}
+  .box .d b{color:var(--ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px}
+  .tag.ok{background:#d9efe1;color:#24614a}
+  .tag.no{background:#fde8de;color:#a3492a}
+  .tag.mid{background:#eef2f6;color:#42566b}
+  .rows{margin:12px 0 0;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 1px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .row .l{color:var(--ink2)}
+  .row .r{font-weight:800;white-space:nowrap}
+  .row .r.minus{color:var(--warn)}
+  .row.sum{font-size:14.5px}
+  .row.sum .l{color:var(--ink);font-weight:800}
+  .sm{display:block;font-size:11.5px;line-height:1.42;color:#8a9d92;font-weight:500}
+  .advice{margin:12px 0 0;padding:13px 14px;border-radius:14px;background:var(--mint);border:1px solid #cfe6d8}
+  .advice.warnbox{background:var(--warnbg);border-color:#f3d6c8}
+  .advice .h{font-size:12px;font-weight:800;color:var(--green);letter-spacing:.02em;margin:0 0 5px}
+  .advice.warnbox .h{color:var(--warn)}
+  .advice p{margin:0;font-size:14px;line-height:1.68}
+  .advice p+p{margin-top:7px}
+  .advice b{background:linear-gradient(transparent 62%, #cfead9 62%);padding:0 1px}
+  .advice.warnbox b{background:linear-gradient(transparent 62%, #f7ddcd 62%)}
+  h2.sec{font-size:14px;font-weight:800;margin:2px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead td{background:var(--mint);font-weight:800;color:#2b5442;font-size:12.5px}
+  tr.on td{background:#fff8e8;font-weight:800}
+  .foot{margin:10px 2px 0;font-size:11.5px;line-height:1.6;color:#7b8f84}
+  .foot b{color:#5c7166}
+  .foot.memo{margin:10px 2px 0}
+  .foot.memo summary{font-size:11.5px;color:#7b8f84;font-weight:600}
+  .foot.memo summary::before{content:"▸";color:#9aa8a0}
+  .foot.memo[open] summary::before{content:"▾"}
+  .foot.memo .body{margin-top:6px;font-size:11.5px;line-height:1.62;color:#7b8f84}
+  @media(max-width:430px){
+    body{padding:10px 9px 16px}
+    .card{padding:12px;margin-bottom:10px}
+    h1{font-size:19px}
+    .sub{font-size:12.5px}
+    .box .v{font-size:19px}
+    table{font-size:11.5px}
+    th,td{padding:6px 4px}
+    thead td{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">2026년 귀속 · 2027년 초 연말정산 기준</p>
+  <h1>월세 세액공제 계산기</h1>
+  <p class="sub">총급여와 월세만 넣으면 공제율, 연 1,000만원 한도, 지방소득세까지 합친 체감 절세액이 바로 나와요.</p>
+
+  <form class="card" id="f" autocomplete="off" onsubmit="return false">
+    <div class="grid three">
+      <label for="salary">총급여 <span class="u">(만원)</span>
+        <input id="salary" type="number" inputmode="numeric" min="0" step="100" value="5000">
+      </label>
+      <label for="rent">월세 <span class="u">(한 달, 만원)</span>
+        <input id="rent" type="number" inputmode="numeric" min="0" step="5" value="65">
+      </label>
+      <label for="months">납부한 개월 <span class="u">(최대 12)</span>
+        <input id="months" type="number" inputmode="numeric" min="0" max="12" step="1" value="12">
+      </label>
+    </div>
+
+    <details open>
+      <summary>요건 세 가지 확인하기</summary>
+      <div class="grid">
+        <label for="house">세대·주택 보유
+          <select id="house">
+            <option value="ok" selected>무주택 세대주(또는 공제 안 받는 세대원)</option>
+            <option value="owner">세대에 주택이 있음</option>
+          </select>
+        </label>
+        <label for="size">임차주택 규모
+          <select id="size">
+            <option value="ok" selected>85㎡ 이하 또는 기준시가 4억원 이하</option>
+            <option value="big">둘 다 넘음</option>
+          </select>
+        </label>
+        <label for="addr">전입신고
+          <select id="addr">
+            <option value="ok" selected>계약서 주소로 전입 완료</option>
+            <option value="no">전입 안 함(주소가 다름)</option>
+          </select>
+        </label>
+      </div>
+      <label class="chk" for="extra">
+        <input type="checkbox" id="extra">
+        <span>근로소득 말고 다른 소득이 있어서 종합소득금액이 4,500만원을 넘어요</span>
+      </label>
+    </details>
+
+    <button type="button" id="go">내 공제액 계산하기</button>
+    <p class="hint">예시 숫자가 채워져 있어요. 내 값으로 바꾸고 버튼을 눌러 주세요. 금액은 만원 단위예요.</p>
+  </form>
+
+  <section id="out" hidden aria-live="polite">
+    <div class="card">
+      <div class="kpi">
+        <div class="box mint">
+          <p class="t">내 공제율</p>
+          <p class="v" id="k1">-</p>
+          <p class="d" id="k1d"></p>
+        </div>
+        <div class="box">
+          <p class="t">공제대상 월세액</p>
+          <p class="v" id="k2">-</p>
+          <p class="d" id="k2d"></p>
+        </div>
+        <div class="box">
+          <p class="t">예상 세액공제액</p>
+          <p class="v" id="k3">-</p>
+          <p class="d" id="k3d"></p>
+        </div>
+        <div class="box mint">
+          <p class="t">지방소득세까지 합치면</p>
+          <p class="v" id="k4">-</p>
+          <p class="d" id="k4d"></p>
+        </div>
+      </div>
+
+      <div class="rows" id="rows"></div>
+
+      <div class="advice" id="advice">
+        <p class="h" id="advh">이 숫자에서 봐야 할 것</p>
+        <p id="adv1"></p>
+        <p id="adv2"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">월세별로 얼마가 빠지는지 <span class="foot" style="font-weight:500">(내 공제율 기준)</span></h2>
+      <table>
+        <thead>
+          <tr><td>한 달 월세</td><td>1년 월세</td><td>공제액</td><td>지방세 포함</td></tr>
+        </thead>
+        <tbody id="prevbody"></tbody>
+      </table>
+      <p class="foot" id="prevnote"></p>
+      <details class="foot memo">
+        <summary>계산 기준 자세히 보기</summary>
+        <div class="body">
+          조세특례제한법 제95조의2와 국세청 연말정산 안내를 기준으로 했어요. 총급여 8,000만원(종합소득금액 7,000만원) 이하 무주택 세대주가 대상이고, 총급여 5,500만원 이하이면서 종합소득금액 4,500만원 이하일 때 17%, 그 밖에는 15%를 적용해요. 공제 대상 월세는 연 1,000만원까지예요. 지방소득세는 소득세액의 10%라서, 세금이 10만원 줄면 지방소득세도 1만원 줄어요. 이 계산기는 그 10%를 함께 더해 체감 절세액을 보여 줍니다. 실제 환급액은 내 결정세액과 다른 공제에 따라 달라지고, 월세 공제를 신청하지 않으면 표준세액공제 13만원이 대신 들어가요. 2026년 세제개편안(한도 1,200만원, 청년 17%)은 국회 심사 중이라 반영하지 않았어요.
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAN = 10000;
+  var CAP = 10000000;      // 연 1,000만원 한도
+  var STANDARD = 130000;   // 표준세액공제 13만원
+
+  function num(id){
+    var el = document.getElementById(id);
+    var v = (el.value || "").replace(/[^0-9.]/g, "");
+    var n = parseFloat(v);
+    return (isNaN(n) || n < 0) ? 0 : n;
+  }
+  var $ = function(id){ return document.getElementById(id); };
+
+  function calc(o){
+    var annual = Math.round(o.rent * o.months);
+    var applied = Math.min(annual, CAP);
+    var overCap = Math.max(0, annual - CAP);
+
+    var reasons = [];
+    if (o.house === "owner") reasons.push("세대에 주택이 있으면 대상이 아니에요");
+    if (o.size === "big") reasons.push("전용 85㎡와 기준시가 4억원을 둘 다 넘으면 빠져요");
+    if (o.addr === "no") reasons.push("계약서 주소로 전입신고가 안 되어 있으면 받을 수 없어요");
+    var overSalary = o.salary > 80000000;
+    if (overSalary) reasons.push("총급여가 8,000만원을 넘으면 대상이 아니에요");
+
+    var rate = 0, tier = "none";
+    if (!overSalary && o.salary > 0){
+      if (o.salary <= 55000000 && !o.extra45){ rate = 0.17; tier = "high"; }
+      else { rate = 0.15; tier = "low"; }
+    }
+    var eligible = reasons.length === 0 && rate > 0;
+    var credit = eligible ? Math.round(applied * rate) : 0;
+    var local = Math.round(credit * 0.1);
+    var total = credit + local;
+    var vsStandard = credit - STANDARD;
+
+    return {
+      salary: o.salary, annual: annual, applied: applied, overCap: overCap,
+      rate: rate, tier: tier, eligible: eligible, reasons: reasons,
+      credit: credit, local: local, total: total, vsStandard: vsStandard,
+      months: o.months, rent: o.rent
+    };
+  }
+
+  function man(n){
+    var v = n / MAN;
+    var s = (Math.round(v * 10) / 10);
+    if (s === Math.round(s)) s = Math.round(s);
+    return s.toLocaleString("ko-KR") + "만원";
+  }
+  function wonStr(n){ return n.toLocaleString("ko-KR") + "원"; }
+
+  function render(){
+    var o = {
+      salary: num("salary") * MAN, rent: num("rent") * MAN,
+      months: Math.min(12, num("months")),
+      house: $("house").value, size: $("size").value, addr: $("addr").value,
+      extra45: $("extra").checked
+    };
+    var D = calc(o);
+
+    // KPI 1 공제율
+    if (D.tier === "high"){
+      $("k1").innerHTML = "17%";
+      $("k1d").innerHTML = "총급여 " + man(D.salary) + " <span class='tag ok'>5,500만원 이하</span><br>종합소득금액도 4,500만원 이하일 때예요.";
+    } else if (D.tier === "low"){
+      $("k1").innerHTML = "15%";
+      $("k1d").innerHTML = (D.salary > 55000000
+        ? "총급여 " + man(D.salary) + " <span class='tag mid'>5,500만원 초과</span>"
+        : "총급여는 5,500만원 이하인데 <span class='tag mid'>다른 소득이 있음</span>") + "<br>17%는 5,500만원 이하 + 종합소득 4,500만원 이하 둘 다일 때예요.";
+    } else {
+      $("k1").innerHTML = "해당 없음";
+      $("k1d").innerHTML = D.salary <= 0 ? "총급여를 먼저 넣어 주세요." : "총급여 8,000만원을 넘으면 월세 공제 대상이 아니에요.";
+    }
+
+    // KPI 2 공제대상 월세
+    $("k2").textContent = man(D.applied);
+    if (D.overCap > 0){
+      $("k2d").innerHTML = "1년 월세 " + man(D.annual) + " <span class='tag mid'>한도 적용</span><br>한도 넘은 " + man(D.overCap) + "은 계산에서 빠져요.";
+    } else {
+      $("k2d").innerHTML = D.months + "개월 × " + man(D.rent) + " = " + man(D.annual) + "<br>한도 " + man(CAP) + "까지 남아 있어요.";
+    }
+
+    // KPI 3 세액공제
+    $("k3").textContent = D.eligible ? man(D.credit) : "0원";
+    if (!D.eligible){
+      $("k3d").innerHTML = "요건이 하나 걸려서 공제가 0원이에요.<br>아래에서 어디가 걸렸는지 봐 주세요.";
+    } else if (D.vsStandard < 0){
+      $("k3d").innerHTML = "낸 세금에서 " + man(D.credit) + "을 빼요 <span class='tag no'>표준공제보다 작아요</span>";
+    } else {
+      $("k3d").innerHTML = "낸 세금에서 " + man(D.credit) + "을 빼요 <span class='tag ok'>현금 환급 아님</span>";
+    }
+
+    // KPI 4 지방세 포함
+    $("k4").textContent = D.eligible ? man(D.total) : "0원";
+    $("k4d").innerHTML = D.eligible
+      ? "소득세 " + man(D.credit) + " + 지방소득세 " + man(D.local) + "<br>결정세액 안에서만 실제로 줄어요."
+      : "공제가 0원이면 지방세도 줄지 않아요.";
+
+    // 내역
+    var rows = [];
+    rows.push("<div class='row'><span class='l'>1년에 낸 월세<span class='sm'>" + D.months + "개월 × " + man(D.rent) + "</span></span><span class='r'>" + man(D.annual) + "</span></div>");
+    if (D.overCap > 0){
+      rows.push("<div class='row'><span class='l'>연 1,000만원 한도 넘은 금액<span class='sm'>관리비·보증금은 월세액이 아니라 원래 빠져요</span></span><span class='r minus'>-" + man(D.overCap) + "</span></div>");
+    }
+    rows.push("<div class='row'><span class='l'>공제대상 월세액</span><span class='r'>" + man(D.applied) + "</span></div>");
+    rows.push("<div class='row'><span class='l'>공제율</span><span class='r'>" + (D.rate ? (D.rate * 100) + "%" : "-") + "</span></div>");
+    rows.push("<div class='row sum'><span class='l'>예상 세액공제액</span><span class='r'>" + wonStr(D.credit) + "</span></div>");
+    rows.push("<div class='row'><span class='l'>지방소득세 10%까지 합친 체감 절세액</span><span class='r'>" + wonStr(D.total) + "</span></div>");
+    $("rows").innerHTML = rows.join("");
+
+    // 조언
+    var adv = $("advice"), h = $("advh"), a1 = "", a2 = "";
+    if (!D.eligible){
+      adv.className = "advice warnbox";
+      h.textContent = "요건에서 걸린 부분";
+      a1 = D.reasons.length ? D.reasons.join("<br>") : "총급여를 넣으면 여기서 걸린 요건을 짚어 드려요.";
+      a2 = "무주택은 본인만이 아니라 세대 전체 기준이고, 판단 기준일은 12월 31일이에요. 세대주가 다른 주택 공제를 받고 있다면 세대원이 대신 받을 수 있으니 회사 담당자와 한 번 확인해 보세요.";
+    } else if (D.vsStandard < 0){
+      adv.className = "advice warnbox";
+      h.textContent = "이 경우엔 표준세액공제가 나아요";
+      a1 = "지금 계산으로는 월세 공제가 " + man(D.credit) + "이라, 아무 공제도 신청하지 않았을 때 들어가는 표준세액공제 13만원보다 <b>" + man(-D.vsStandard) + "</b> 적어요.";
+      a2 = "월세 공제를 신청하면 표준세액공제는 못 받으니, 회사에 낼 때 두 금액을 비교해 큰 쪽으로 넣으세요. 월세를 더 내게 되면 다음 해부터는 뒤집힐 수 있어요.";
+    } else if (D.overCap > 0){
+      adv.className = "advice";
+      h.textContent = "한도에 걸렸어요";
+      a1 = "1년 월세가 " + man(D.annual) + "인데 공제는 연 1,000만원까지만 계산해요. 1,000만원 × " + (D.rate * 100) + "%로 <b>" + man(D.credit) + "</b>이 최대예요.";
+      a2 = "월세를 더 내도 공제는 늘지 않으니, 남은 돈은 연금저축이나 의료비처럼 다른 공제 항목에 쓰는 게 나아요. 관리비는 월세액이 아니라서 애초에 계산에 안 들어가요.";
+    } else if (D.tier === "high"){
+      adv.className = "advice";
+      h.textContent = "지금은 17% 구간이에요";
+      a1 = "낸 월세 " + man(D.applied) + "의 17%인 <b>" + man(D.credit) + "</b>이 세금에서 빠지고, 지방소득세까지 하면 " + man(D.total) + "만큼 줄어요.";
+      a2 = "월세를 현금으로 냈다면 계좌이체 영수증이나 무통장입금증을 모아 두세요. 집주인 동의나 확인서는 필요 없고, 계약서 사본과 주민등록등본, 지급 증빙 세 가지를 회사에 내면 돼요.";
+    } else {
+      adv.className = "advice";
+      h.textContent = "지금은 15% 구간이에요";
+      a1 = "낸 월세 " + man(D.applied) + "의 15%인 <b>" + man(D.credit) + "</b>이 세금에서 빠져요. 총급여가 5,500만원 아래였다면 같은 월세로 " + man(Math.round(D.applied * 0.17)) + "까지 가능해요.";
+      a2 = "연봉 협상이나 이직으로 총급여가 5,500만원을 넘으면 그해부터 15%로 내려가요. 12월에 남은 월세를 미리 내는 건 도움이 안 되니, 급여 구간은 회사 원천징수영수증으로 확인해 보세요.";
+    }
+    $("adv1").innerHTML = a1;
+    $("adv2").innerHTML = a2;
+
+    // 월세별 미리보기
+    var tb = [], base = D.rate || 0.15;
+    var list = [30, 40, 50, 60, 70, 84];
+    for (var i = 0; i < list.length; i++){
+      var m = list[i];
+      var yr = Math.min(m * 12, 1000);
+      var c = Math.round(yr * MAN * base);
+      tb.push("<tr" + (Math.round(D.rent / MAN) === m ? " class='on'" : "") + "><td>" + m + "만원</td><td>" + (m * 12 >= 1000 ? "1,000만원(한도)" : (m * 12) + "만원") + "</td><td>" + man(c) + "</td><td>" + man(Math.round(c * 1.1)) + "</td></tr>");
+    }
+    $("prevbody").innerHTML = tb.join("");
+    $("prevnote").innerHTML = "1년 내내 같은 월세를 냈다고 보고 " + (base * 100) + "%로 계산한 값이에요. 관리비·보증금은 빠져 있고, 지방소득세 10%를 더한 열이 마지막이에요.";
+
+    $("out").hidden = false;
+    reportHeight();
+  }
+
+  $("go").addEventListener("click", render);
+  ["salary", "rent", "months", "house", "size", "addr", "extra"].forEach(function(id){
+    $(id).addEventListener("change", render);
+    $(id).addEventListener("input", function(){ if (id === "salary" || id === "rent" || id === "months") return; render(); });
+  });
+
+  function reportHeight(){
+    if (window.innerWidth < 280) return;
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h < 400 || h > 4200) return;
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "careCalcHeight", height: h }, "*"); } catch (e) {}
+  }
+  window.addEventListener("load", function(){ reportHeight(); setTimeout(reportHeight, 500); });
+  window.addEventListener("resize", reportHeight);
+  if (window.ResizeObserver) { try { new ResizeObserver(reportHeight).observe(document.body); } catch (e) {} }
+
+  render();
+})();
+</script>
+</body>
+</html>
