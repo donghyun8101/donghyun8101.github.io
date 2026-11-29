@@ -293,7 +293,7 @@
     k2.push("연금저축 " + man(D.penElig) + (o.pension > LIM_PEN ? " <span class='tag mid'>600 한도</span>" : ""));
     if (o.irp > 0) k2.push("IRP " + man(Math.min(o.irp, Math.max(0, D.normal - D.penElig))));
     if (D.isaAdd > 0) k2.push("ISA 전환 " + man(D.isaAdd) + " <span class='tag ok'>추가</span>");
-    $("k2d").innerHTML = k2.join(" + ") + "<br>900만원 한도 안에서 계산했어요.";
+    $("k2d").innerHTML = k2.join(" + ") + (D.isaAdd > 0 ? "<br>900만원 한도에 ISA 전환분까지 더했어요." : "<br>900만원 한도 안에서 계산했어요.");
 
     // KPI3
     var shown = D.left > 0 ? Math.min(D.total, D.left) : D.total;
@@ -356,7 +356,9 @@
     } else {
       adv.className = "advice";
       h.textContent = "900만원은 이미 다 채웠어요";
-      a1 = "올해 세액공제 상한인 900만원을 다 넣었으니, 12월에 더 넣어도 세금은 줄지 않아요. 여기서 받는 금액이 <b>" + man1(D.total) + "</b>이에요.";
+      a1 = (D.isaAdd > 0
+        ? "900만원에 ISA 전환분까지 다 채웠으니, 12월에 더 넣어도 세금은 줄지 않아요. 여기서 받는 금액이 <b>" + man1(D.total) + "</b>이에요."
+        : "올해 세액공제 상한인 900만원을 다 넣었으니, 12월에 더 넣어도 세금은 줄지 않아요. 여기서 받는 금액이 <b>" + man1(D.total) + "</b>이에요.");
       a2 = (D.isaAdd > 0
         ? "ISA 만기 전환분까지 반영해서 이 금액이에요. 남은 돈이 있다면 1,800만원 납입한도까지는 넣어 둘 수 있지만, 공제는 안 되고 나중에 찾을 때 운용수익에만 세금이 붙어요."
         : "ISA가 올해 만기였다면 60일 안에 연금계좌로 옮기는 것만으로 옮긴 금액의 10%(최대 300만원)만큼 공제 한도가 더 생겨요. 이미 지났다면 다음 만기 때 기억해 두세요.");
