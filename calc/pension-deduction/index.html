@@ -27,7 +27,8 @@
   .dday.done{background:#eef2f6;border-color:#dde5ee;color:#42566b}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(24,58,42,.045)}
   .grid{display:grid;grid-template-columns:1fr;gap:10px}
-  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:1fr 1fr 1fr} }
+  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:1fr 1fr} }
+  @media(min-width:760px){ .grid.three{grid-template-columns:1fr 1fr 1fr} }
   label{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
   label .u{font-weight:500;color:#7b8f84}
   input[type=number],select{
@@ -116,10 +117,10 @@
       <label for="salary">총급여 <span class="u">(만원)</span>
         <input id="salary" type="number" inputmode="numeric" min="0" step="100" value="5000">
       </label>
-      <label for="pension">연금저축에 넣은 금액 <span class="u">(올해, 만원)</span>
+      <label for="pension">연금저축 납입 <span class="u">(올해 만원)</span>
         <input id="pension" type="number" inputmode="numeric" min="0" step="10" value="200">
       </label>
-      <label for="irp">IRP·DC에 넣은 금액 <span class="u">(올해, 만원)</span>
+      <label for="irp">IRP·DC 납입 <span class="u">(올해 만원)</span>
         <input id="irp" type="number" inputmode="numeric" min="0" step="10" value="100">
       </label>
     </div>
