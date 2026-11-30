@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>생활보험 &amp; 환급 계산기 모음 | 연말정산·실손 한 번에</title>
+<meta name="description" content="2026 연말정산 신용카드·월세·연금저축·의료비 세액공제부터 실손보험 자기부담금까지, 5개 계산기를 한곳에서 10초 만에 계산하세요. 로그인 없이 무료.">
+<link rel="canonical" href="https://donghyun8101.github.io/calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="생활보험 &amp; 환급 계산기 모음">
+<meta property="og:description" content="연말정산·실손보험, 헷갈리는 내 돈 10초 만에 계산하기">
+<meta property="og:url" content="https://donghyun8101.github.io/calc/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Crect x='16' y='13' width='32' height='10' rx='3' fill='%23ecfdf7'/%3E%3Cg fill='%2367e8d5'%3E%3Crect x='16' y='28' width='8' height='8' rx='2'/%3E%3Crect x='28' y='28' width='8' height='8' rx='2'/%3E%3Crect x='40' y='28' width='8' height='8' rx='2'/%3E%3Crect x='16' y='40' width='8' height='8' rx='2'/%3E%3Crect x='28' y='40' width='8' height='8' rx='2'/%3E%3Crect x='40' y='40' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --teal:#0f766e; --teal2:#0d9488; --teal3:#14b8a6; --teal-deep:#115e59;
+    --ink:#0f1f1d; --ink2:#4b615d; --ink3:#7d918d;
+    --bg:#f6faf9; --card:#ffffff; --line:#e3eeeb; --mint:#ecfdf7; --mint2:#d8f3ea;
+    --sky:#e8f3fd; --sky-ink:#0369a1;
+    --shadow:0 1px 2px rgba(15,118,110,.05), 0 10px 26px -14px rgba(15,118,110,.28);
+    --shadow-hover:0 2px 4px rgba(15,118,110,.06), 0 18px 36px -16px rgba(15,118,110,.34);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.65; letter-spacing:-.01em;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  a{color:inherit}
+  .page{max-width:960px; margin:0 auto; padding:0 16px 40px}
+
+  /* ── hero ───────────────────────────── */
+  .hero{
+    position:relative; text-align:center; padding:40px 18px 26px; margin:0 -16px 0;
+    background:radial-gradient(120% 90% at 50% -10%, #d9f5ed 0%, #f2fbf8 46%, var(--bg) 78%);
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:7px; margin:0 0 14px; padding:5px 12px 5px 10px;
+    font-size:12px; font-weight:800; letter-spacing:.01em; color:var(--teal-deep);
+    background:rgba(255,255,255,.78); border:1px solid #cfe9e2; border-radius:999px;
+    backdrop-filter:blur(4px);
+  }
+  .brand .dot{width:7px; height:7px; border-radius:50%; background:var(--teal3); box-shadow:0 0 0 3px rgba(20,184,166,.16)}
+  h1{
+    margin:0 auto 10px; max-width:15em; font-size:clamp(25px, 6.4vw, 38px); line-height:1.28;
+    letter-spacing:-.035em; font-weight:800; color:#0b3b36;
+  }
+  h1 .accent{
+    background:linear-gradient(180deg, transparent 62%, var(--mint2) 62%);
+    padding:0 2px;
+  }
+  .sub{margin:0 auto; max-width:24em; font-size:14.5px; color:var(--ink2); font-weight:600}
+  .hero-meta{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px;
+    margin:16px 0 0; padding:0; list-style:none; font-size:12.5px; color:var(--ink3); font-weight:600;
+  }
+  .hero-meta li{display:flex; align-items:center; gap:5px}
+  .hero-meta li::before{content:"✓"; color:var(--teal2); font-weight:800; font-size:11px}
+
+  /* ── filters ────────────────────────── */
+  .filters{
+    display:flex; gap:8px; margin:4px 0 18px; padding:2px;
+    overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
+    padding:9px 16px; font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.01em;
+    color:var(--ink2); background:#fff; border:1px solid var(--line); border-radius:999px;
+    cursor:pointer; transition:background .16s, color .16s, border-color .16s, box-shadow .16s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .chip span{
+    font-size:11.5px; font-weight:800; color:var(--ink3);
+    background:#f1f6f5; border-radius:999px; padding:1px 6px; line-height:1.5;
+  }
+  .chip:hover{border-color:#bfe3da; color:var(--teal-deep)}
+  .chip.is-on{
+    background:var(--teal); border-color:var(--teal); color:#fff;
+    box-shadow:0 6px 16px -8px rgba(15,118,110,.75);
+  }
+  .chip.is-on span{background:rgba(255,255,255,.2); color:#eafffb}
+  .chip:focus-visible{outline:2px solid var(--teal2); outline-offset:2px}
+
+  /* ── cards ──────────────────────────── */
+  .cards{
+    display:grid; grid-template-columns:1fr; gap:13px;
+    margin:0; padding:0; list-style:none;
+  }
+  @media(min-width:640px){ .cards{grid-template-columns:1fr 1fr} }
+  @media(min-width:900px){ .cards{grid-template-columns:1fr 1fr 1fr} }
+  .card{display:flex}
+  .card[hidden]{display:none}
+  .card-link{
+    display:flex; flex-direction:column; width:100%; padding:18px 18px 16px;
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    text-decoration:none; box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:#b9e2d8}
+  .card-link:focus-visible{outline:2px solid var(--teal2); outline-offset:3px}
+  .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .icon{
+    display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto;
+    font-size:21px; line-height:1; border-radius:13px;
+    background:linear-gradient(150deg, var(--mint) 0%, #e2f7f0 100%);
+    border:1px solid #d3efe6;
+  }
+  .badge{
+    flex:0 0 auto; padding:4px 10px; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+    border-radius:999px; white-space:nowrap;
+  }
+  .badge.tax{color:var(--teal-deep); background:var(--mint); border:1px solid #cbeae0}
+  .badge.insurance{color:var(--sky-ink); background:var(--sky); border:1px solid #cfe6fa}
+  .card h2{
+    margin:0 0 7px; font-size:16px; line-height:1.42; font-weight:800; letter-spacing:-.025em;
+    color:#102825;
+  }
+  .card p{margin:0; font-size:13.5px; line-height:1.6; color:var(--ink2); font-weight:500}
+  .card-go{
+    display:flex; align-items:center; gap:5px; margin-top:14px; padding-top:12px;
+    border-top:1px dashed var(--line); font-size:13px; font-weight:800; color:var(--teal);
+  }
+  .card-go .arrow{transition:transform .18s ease}
+  .card-link:hover .card-go .arrow{transform:translateX(3px)}
+
+  /* ── footer ─────────────────────────── */
+  .foot{
+    margin-top:30px; padding:24px 18px; text-align:center;
+    background:#fff; border:1px solid var(--line); border-radius:20px;
+  }
+  .foot .lead{margin:0 0 14px; font-size:13.5px; font-weight:700; color:var(--ink2)}
+  .blog{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; font-size:14px; font-weight:800; color:#fff; text-decoration:none;
+    background:linear-gradient(135deg, var(--teal) 0%, var(--teal2) 100%);
+    border-radius:999px; box-shadow:0 10px 22px -12px rgba(15,118,110,.9);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .blog:hover{transform:translateY(-1px); box-shadow:0 14px 26px -12px rgba(15,118,110,.95)}
+  .blog:focus-visible{outline:2px solid var(--teal-deep); outline-offset:3px}
+  .blog .ext{font-size:13px; opacity:.85}
+  .disclaimer{
+    margin:18px auto 0; max-width:34em; padding:11px 14px;
+    font-size:12px; line-height:1.65; font-weight:500; color:var(--ink3);
+    background:#f8fbfa; border:1px solid #edf4f2; border-radius:12px;
+  }
+  .copy{margin:14px 0 0; font-size:11.5px; font-weight:600; color:#9aaca8; letter-spacing:.01em}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+    .card-link:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <p class="brand"><span class="dot" aria-hidden="true"></span>생활보험 &amp; 환급 노트</p>
+    <h1><span class="accent">생활보험 &amp; 환급</span> 계산기 모음</h1>
+    <p class="sub">연말정산·실손보험, 헷갈리는 내 돈 10초 만에 계산하기</p>
+    <ul class="hero-meta">
+      <li>로그인 없이 바로 계산</li>
+      <li>오늘 기준 세법·약관 반영</li>
+      <li>결과는 화면에서 바로 확인</li>
+    </ul>
+  </header>
+
+  <nav class="filters" aria-label="계산기 분류 필터">
+    <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체 <span>5</span></button>
+    <button type="button" class="chip" data-filter="tax" aria-pressed="false">연말정산 <span>4</span></button>
+    <button type="button" class="chip" data-filter="insurance" aria-pressed="false">실손·보험 <span>1</span></button>
+  </nav>
+
+  <main>
+    <ul class="cards" id="cards">
+
+      <li class="card" data-tag="tax">
+        <a class="card-link" href="/calc/card-deduction/" aria-label="2026 연말정산 신용·체크카드 소득공제 계산기 열기">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">🧾</span>
+            <span class="badge tax">연말정산</span>
+          </div>
+          <h2>2026 연말정산<br>신용·체크카드 소득공제 계산기</h2>
+          <p>총급여 25% 문턱을 넘겼는지, 카드·현금영수증으로 환급액이 얼마인지 바로 확인해요.</p>
+          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+
+      <li class="card" data-tag="tax">
+        <a class="card-link" href="/calc/rent-deduction/" aria-label="2026 연말정산 월세 세액공제 계산기 열기">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">🏠</span>
+            <span class="badge tax">연말정산</span>
+          </div>
+          <h2>2026 연말정산<br>월세 세액공제 계산기</h2>
+          <p>연 1,000만 원 한도 기준 세액공제액과 총급여 구간별 15%·17% 공제를 계산해요.</p>
+          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+
+      <li class="card" data-tag="tax">
+        <a class="card-link" href="/calc/pension-deduction/" aria-label="2026 연금저축·IRP 세액공제 계산기 열기">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">🏦</span>
+            <span class="badge tax">연말정산</span>
+          </div>
+          <h2>2026 연금저축·IRP<br>세액공제 계산기</h2>
+          <p>12월 31일 막차 납입 전에, 지금 넣으면 연말정산에서 돌려받는 환급액을 계산해요.</p>
+          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+
+      <li class="card" data-tag="tax">
+        <a class="card-link" href="/calc/medical-deduction/" aria-label="2026 연말정산 의료비 세액공제 계산기 열기">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">🏥</span>
+            <span class="badge tax">연말정산</span>
+          </div>
+          <h2>2026 연말정산<br>의료비 세액공제 계산기</h2>
+          <p>실손보험금을 뺀 뒤 총급여 3%를 넘는 병원비만 골라 공제액을 계산해요.</p>
+          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+
+      <li class="card" data-tag="insurance">
+        <a class="card-link" href="/calc/silson-copay/" aria-label="2026 실손보험 자기부담금 계산기 1~4세대 열기">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">💊</span>
+            <span class="badge insurance">실손·보험</span>
+          </div>
+          <h2>2026 실손보험 자기부담금 계산기<br>(1~4세대)</h2>
+          <p>입원·통원, 급여·비급여별 예상 보험금과 세대별 차이를 한 번에 비교해요.</p>
+          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+
+    </ul>
+  </main>
+
+  <footer class="foot">
+    <p class="lead">계산기 말고 더 자세한 절세·청구 팁이 궁금하다면</p>
+    <a class="blog" href="https://claim-care-note.tistory.com" target="_blank" rel="noopener">
+      생활보험 &amp; 환급 노트 블로그 보러가기 <span class="ext" aria-hidden="true">↗</span>
+    </a>
+    <p class="disclaimer">공개 약관·세법 기준 참고용이며 실제 심사·정산 결과는 기관 확인이 필요합니다.</p>
+    <p class="copy">© 2026 생활보험 &amp; 환급 노트</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var f = chip.getAttribute('data-filter');
+      chips.forEach(function(c){
+        var on = (c === chip);
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      cards.forEach(function(card){
+        card.hidden = !(f === 'all' || card.getAttribute('data-tag') === f);
+      });
+    });
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "생활보험 & 환급 계산기 모음",
+  "url": "https://donghyun8101.github.io/calc/",
+  "itemListElement": [
+    {"@type":"ListItem","position":1,"name":"2026 연말정산 신용·체크카드 소득공제 계산기","url":"https://donghyun8101.github.io/calc/card-deduction/"},
+    {"@type":"ListItem","position":2,"name":"2026 연말정산 월세 세액공제 계산기","url":"https://donghyun8101.github.io/calc/rent-deduction/"},
+    {"@type":"ListItem","position":3,"name":"2026 연금저축·IRP 세액공제 계산기","url":"https://donghyun8101.github.io/calc/pension-deduction/"},
+    {"@type":"ListItem","position":4,"name":"2026 연말정산 의료비 세액공제 계산기","url":"https://donghyun8101.github.io/calc/medical-deduction/"},
+    {"@type":"ListItem","position":5,"name":"2026 실손보험 자기부담금 계산기 (1~4세대)","url":"https://donghyun8101.github.io/calc/silson-copay/"}
+  ]
+}
+</script>
+</body>
+</html>
