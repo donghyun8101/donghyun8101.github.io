@@ -206,7 +206,9 @@
       </details>
       <p class="foot">
         계산 결과는 참고용이에요. 실제 지급액은 가입한 상품의 약관·특약, 입원 필요성 인정 여부, 보험사 심사에 따라 달라져요.
-        통원은 회당 보장한도(2·3세대 30만원, 4세대 20만원)가 있어서 계산보다 적게 나올 수 있고, 입원 자기부담이 1년에 200만원을 넘으면 넘는 금액은 따로 돌려받아요(4세대는 급여만).
+        통원은 회당 보장한도(2·3세대 30만원, 4세대 급여·비급여 각 20만원)를 적용했고, 1세대는 계약마다 달라 30만원으로 가정했어요.
+        1~3세대는 입원 자기부담이 1년에 200만원을 넘으면 넘는 금액을, 4세대는 급여 입원 자기부담이 200만원을 넘으면 넘는 금액을 따로 돌려받아요.
+        같은 날 같은 병원 진료와 처방조제가 따로 있다면 1~3세대는 약값 8,000원이 한 번 더 빠질 수 있어요.
         2026년 5월부터 판매된 5세대(급여 통원은 건강보험 본인부담률 연동, 비중증 비급여 50%)는 이 계산기에 넣지 않았어요.
       </p>
     </div>
@@ -250,9 +252,11 @@
     g4:  [10000, 10000, 20000]
   };
 
+  var CAP_OUT = { g1:300000, g2s:300000, g2c:300000, g3:300000, g4:200000 };
+
   function calc(id, inMode, tier, G, B1, B3){
     var B = B1 + B3, total = G + B, minOut = MIN_OUT[id][tier];
-    var ded = 0, parts = [];
+    var ded = 0, parts = [], capped = false;
 
     if (id === "g1"){
       if (inMode){ ded = 0; parts.push(["자기부담 0% (손해보험사 상품)", 0]); }
@@ -303,7 +307,39 @@
     }
 
     ded = Math.min(ded, total);
-    return { id:id, ded:Math.round(ded), pay:Math.round(total - ded), parts:parts };
+    var pay = total - ded;
+
+    // 통원 회당 보장한도
+    if (!inMode && pay > 0){
+      if (id === "g4" && G > 0 && B > 0){
+        var pg = Math.max(0, G - Math.min(G, Math.max(minOut, 0.2 * G)));
+        var pb = Math.max(0, B - Math.min(B, Math.max(30000, 0.3 * B)));
+        var cutG = Math.max(0, pg - CAP_OUT.g4), cutB = Math.max(0, pb - CAP_OUT.g4);
+        if (cutG + cutB > 0){
+          pay = pg - cutG + pb - cutB;
+          ded = total - pay;
+          capped = true;
+          parts.push(["통원 회당 한도(급여 20만원·비급여 20만원) 적용", null]);
+        }
+      } else if (id === "g3" && B3 > 0){
+        var mainPay3 = Math.max(0, (G + B1) - d3main);
+        var specPay3 = Math.max(0, B3 - spec3);
+        if (mainPay3 > CAP_OUT.g3){
+          capped = true;
+          parts.push(["통원 회당 한도 30만원 적용(주계약)", null]);
+        }
+        pay = Math.min(mainPay3, CAP_OUT.g3) + specPay3;
+        ded = total - pay;
+      } else {
+        var cap = CAP_OUT[id];
+        if (pay > cap){
+          pay = cap; ded = total - pay; capped = true;
+          parts.push(["통원 회당 한도 " + won(cap) + " 적용", null]);
+        }
+      }
+    }
+
+    return { id:id, ded:Math.round(ded), pay:Math.round(pay), parts:parts, capped:capped };
   }
 
   function render(){
@@ -359,7 +395,11 @@
           : "급여만 있으면 세대 간 차이는 본인부담률 0%·10%·20%에서 갈려요.";
       } else {
         h.textContent = "통원은 공제금액이 먼저 깎여요";
-        if (total < 20000){
+        var anyCap = res.some(function(x){ return x.capped; });
+        if (anyCap){
+          a1 = "영수증이 커서 통원 회당 보장한도에 걸렸어요. 1세대는 <b>" + won(g1.pay) + "</b>, 3세대는 <b>" + won(res[3].pay) + "</b>, 4세대는 <b>" + won(g4.pay) + "</b>이에요.";
+          a2 = "2·3세대는 회당 30만원, 4세대는 급여·비급여 각 20만원이 한도라서, 진료비가 클수록 공제보다 한도가 먼저 걸려요.";
+        } else if (total < 20000){
           a1 = "진료비가 " + won(total) + "으로 적어서, 비율보다 최소공제금액이 더 크게 작동해요. 2세대 이후로는 <b>" + won(res[1].ded) + "</b>을 떼고 나머지를 받아요.";
           a2 = "그래서 몇천원짜리 진료는 어느 세대든 돌려받는 돈이 비슷해요. 1세대만 5,000원 공제라 조금 더 받고요.";
         } else {
