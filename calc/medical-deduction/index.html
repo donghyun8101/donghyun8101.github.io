@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6f52">
+<title>2026 의료비 세액공제 계산기 (실손 차감)</title>
+<style>
+  :root{
+    --ink:#12211b; --ink2:#43574d; --mint:#eaf6ef; --mint2:#d8ecdf;
+    --green:#2f6f52; --green2:#3f8a67; --line:#e0ebe4; --warn:#b4552f; --warnbg:#fdf1ea;
+    --card:#ffffff; --bg:#f7fbf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.62; -webkit-text-size-adjust:100%;
+    padding:14px 12px 20px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  .eyebrow{margin:0 0 2px;font-size:12px;letter-spacing:.02em;color:var(--green2);font-weight:700}
+  h1{margin:0 0 6px;font-size:21px;line-height:1.32;letter-spacing:-.02em}
+  .sub{margin:0 0 10px;font-size:13.5px;color:var(--ink2)}
+  .dday{display:inline-block;margin:0 0 12px;padding:5px 11px;border-radius:999px;background:#fff4e5;border:1px solid #f6dcbd;color:#9a5d21;font-size:12.5px;font-weight:800}
+  .dday.done{background:#eef2f6;border-color:#dde5ee;color:#42566b}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(24,58,42,.045)}
+  .step{margin:0 0 9px;font-size:12px;font-weight:800;color:var(--green);letter-spacing:.01em}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:760px){ .grid.two{grid-template-columns:1fr 1fr} }
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+  label .u{font-weight:500;color:#7b8f84}
+  label .n{display:block;font-size:11.5px;font-weight:600;color:#8a9d92;line-height:1.45;margin-top:1px}
+  input[type=number]{
+    width:100%;margin-top:5px;padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink);
+    border:1px solid #d9e6de;border-radius:11px;background:#fbfdfc;appearance:none;
+  }
+  input[type=number]:focus{outline:2px solid var(--green2);outline-offset:1px;background:#fff}
+  details{margin-top:4px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green);list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-weight:700}
+  details[open] summary::before{content:"－"}
+  details .grid{margin-top:10px}
+  button#go{
+    display:block;width:100%;margin-top:13px;padding:14px 16px;font-size:16.5px;font-weight:800;letter-spacing:-.01em;
+    color:#fff;background:var(--green);border:0;border-radius:13px;cursor:pointer;font-family:inherit;
+    box-shadow:0 3px 0 #245740;
+  }
+  button#go:active{transform:translateY(2px);box-shadow:0 1px 0 #245740}
+  .hint{margin:8px 2px 0;font-size:12px;color:#7b8f84}
+  #out[hidden]{display:none}
+  .kpi{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .kpi{grid-template-columns:1fr 1fr} }
+  .box{border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:#fbfdfc}
+  .box.mint{background:var(--mint);border-color:#cfe6d8}
+  .box .t{font-size:12px;font-weight:800;color:var(--green);margin:0 0 3px}
+  .box .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .box .d{font-size:12.5px;color:var(--ink2);margin:4px 0 0}
+  .box .d b{color:var(--ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px}
+  .tag.ok{background:#d9efe1;color:#24614a}
+  .tag.no{background:#fde8de;color:#a3492a}
+  .tag.mid{background:#eef2f6;color:#42566b}
+  .rows{margin:12px 0 0;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 1px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .row .l{color:var(--ink2)}
+  .row .r{font-weight:800;white-space:nowrap}
+  .row .r.minus{color:var(--warn)}
+  .row.sum{font-size:14.5px}
+  .row.sum .l{color:var(--ink);font-weight:800}
+  .sm{display:block;font-size:11.5px;line-height:1.42;color:#8a9d92;font-weight:500}
+  .advice{margin:12px 0 0;padding:13px 14px;border-radius:14px;background:var(--mint);border:1px solid #cfe6d8}
+  .advice.warnbox{background:var(--warnbg);border-color:#f3d6c8}
+  .advice .h{font-size:12px;font-weight:800;color:var(--green);letter-spacing:.02em;margin:0 0 5px}
+  .advice.warnbox .h{color:var(--warn)}
+  .advice p{margin:0;font-size:14px;line-height:1.68}
+  .advice p+p{margin-top:7px}
+  .advice b{background:linear-gradient(transparent 62%, #cfead9 62%);padding:0 1px}
+  .advice.warnbox b{background:linear-gradient(transparent 62%, #f7ddcd 62%)}
+  h2.sec{font-size:14px;font-weight:800;margin:2px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead td{background:var(--mint);font-weight:800;color:#2b5442;font-size:12.5px}
+  tr.on td{background:#fff8e8;font-weight:800}
+  .foot{margin:10px 2px 0;font-size:11.5px;line-height:1.6;color:#7b8f84}
+  .foot.memo summary{font-size:11.5px;color:#7b8f84;font-weight:600}
+  .foot.memo summary::before{content:"▸";color:#9aa8a0}
+  .foot.memo[open] summary::before{content:"▾"}
+  .foot.memo .body{margin-top:6px;font-size:11.5px;line-height:1.62;color:#7b8f84}
+  @media(max-width:430px){
+    body{padding:10px 9px 16px}
+    .card{padding:12px;margin-bottom:10px}
+    h1{font-size:19px}
+    .sub{font-size:12.5px}
+    .box .v{font-size:19px}
+    table{font-size:11.5px}
+    th,td{padding:6px 4px}
+    thead td{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">2026년 귀속 · 2027년 초 연말정산 기준</p>
+  <h1>의료비 세액공제 계산기</h1>
+  <p class="sub">올해 쓴 병원비를 칸별로 넣으면, 실손보험금을 뗀 진짜 공제액이 나와요.</p>
+  <p class="dday" id="dday">12월 31일 결제 마감</p>
+
+  <form id="f" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <p class="step">1 · 총급여와 돌려받은 돈</p>
+      <div class="grid two">
+        <label for="salary">총급여 <span class="u">(만원)</span>
+          <span class="n">원천징수영수증의 과세 대상 급여</span>
+          <input id="salary" type="number" inputmode="numeric" min="0" step="100" value="5000">
+        </label>
+        <label for="deduct">실손보험금 + 본인부담상한제 환급금 <span class="u">(만원)</span>
+          <span class="n">홈택스 간소화자료의 실손보험금 수령액</span>
+          <input id="deduct" type="number" inputmode="numeric" min="0" step="10" value="120">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="step">2 · 누구 병원비였나요 (실손 빼기 전 금액)</p>
+      <div class="grid two">
+        <label for="self">본인·6세 이하·65세 이상·장애인 <span class="u">(만원)</span>
+          <span class="n">한도 없이 15% · 중증·희귀난치·결핵 환자도 여기</span>
+          <input id="self" type="number" inputmode="numeric" min="0" step="10" value="260">
+        </label>
+        <label for="gen">일반 부양가족 <span class="u">(만원)</span>
+          <span class="n">배우자, 7세 이상 자녀, 65세 미만 부모 등 · 700만원 한도</span>
+          <input id="gen" type="number" inputmode="numeric" min="0" step="10" value="180">
+        </label>
+        <label for="pre">미숙아·선천성이상아 <span class="u">(만원)</span>
+          <span class="n">20% · 한도 없음</span>
+          <input id="pre" type="number" inputmode="numeric" min="0" step="10" value="0">
+        </label>
+        <label for="infer">난임시술비 <span class="u">(만원)</span>
+          <span class="n">30% · 한도 없음 · 처방 의약품 포함</span>
+          <input id="infer" type="number" inputmode="numeric" min="0" step="10" value="0">
+        </label>
+      </div>
+      <details>
+        <summary>결정세액까지 반영하기 (모르면 비워 두세요)</summary>
+        <div class="grid">
+          <label for="tax">이 공제를 빼기 전 낼 소득세 <span class="u">(만원)</span>
+            <span class="n">이 금액보다 공제가 크면 그만큼만 줄어요</span>
+            <input id="tax" type="number" inputmode="numeric" min="0" step="10" value="">
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <button type="button" id="go">내 세액공제 계산하기</button>
+    <p class="hint">예시 숫자가 채워져 있어요. 내 값으로 바꾸고 버튼을 눌러 주세요. 금액은 만원 단위예요.</p>
+  </form>
+
+  <section id="out" hidden aria-live="polite">
+    <div class="card" style="margin-top:12px">
+      <div class="kpi">
+        <div class="box mint">
+          <p class="t">공제 대상 의료비</p>
+          <p class="v" id="k1">-</p>
+          <p class="d" id="k1d"></p>
+        </div>
+        <div class="box">
+          <p class="t">지방세까지 합친 절세액</p>
+          <p class="v" id="k2">-</p>
+          <p class="d" id="k2d"></p>
+        </div>
+        <div class="box">
+          <p class="t">3% 문턱</p>
+          <p class="v" id="k3">-</p>
+          <p class="d" id="k3d"></p>
+        </div>
+        <div class="box">
+          <p class="t">실손 안 빼고 신고하면</p>
+          <p class="v" id="k4">-</p>
+          <p class="d" id="k4d"></p>
+        </div>
+      </div>
+
+      <div class="rows" id="rows"></div>
+
+      <div class="advice" id="advice">
+        <p class="h" id="advh">이 숫자에서 봐야 할 것</p>
+        <p id="adv1"></p>
+        <p id="adv2"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">칸별로 이렇게 나뉘어요</h2>
+      <table>
+        <thead>
+          <tr><td>칸</td><td>공제 대상</td><td>공제율</td><td>소득세 공제</td></tr>
+        </thead>
+        <tbody id="tbbody"></tbody>
+      </table>
+      <p class="foot" id="tbnote"></p>
+      <details class="foot memo">
+        <summary>계산 기준 자세히 보기</summary>
+        <div class="body">
+          소득세법 제59조의4 제2항과 같은 법 시행령 제118조의5, 국세청 연말정산 안내(2026년 10월 확인)를 기준으로 했어요. 총급여의 3%를 넘는 금액에만 공제가 붙고, 3%는 일반 부양가족 의료비에서 먼저 빠진 뒤 모자라면 본인 등, 미숙아, 난임시술비 순서로 빠집니다(조문 단서). 일반 부양가족 의료비는 3%를 뺀 뒤 연 700만원까지만 인정되고, 나머지 세 칸은 한도가 없어요. 공제율은 15%·20%·30%이고, 지방소득세 10%를 더해 16.5%·22%·33%로 보여 줍니다. 실손의료보험금과 본인부담상한제 사후환급금은 실제로 부담한 돈이 아니라서 의료비에서 빠지는데, 입력만으로는 어느 칸 의료비에 대한 보험금인지 알 수 없어 공제율이 낮은 칸부터 차감했어요. 실제로는 보험금이 발생한 그 의료비에서 빼는 게 원칙입니다. 안경·콘택트렌즈는 1명당 연 50만원, 산후조리원은 출산 1회당 200만원까지만 의료비로 인정되니 넘는 금액은 빼고 넣어 주세요(산후조리원의 총급여 7,000만원 조건은 2024년 지출분부터 폐지). 산출세액보다 공제액이 크면 넘는 부분은 사라지고, 이월되거나 현금으로 돌아오지 않아요. 실제 정산은 회사·홈택스 계산과 다를 수 있습니다.
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAN = 10000;
+  var LIM_GEN = 7000000;   // 일반 부양가족 의료비 한도
+
+  var KEYS = ["gen","self","pre","infer"];
+  var RATE = {gen:0.15, self:0.15, pre:0.20, infer:0.30};
+  var NAME = {gen:"일반 부양가족", self:"본인 등", pre:"미숙아·선천성이상아", infer:"난임시술비"};
+
+  function $(id){ return document.getElementById(id); }
+  function num(id){
+    var el = $(id);
+    if (!el) return 0;
+    var v = (el.value || "").replace(/[^0-9.]/g, "");
+    var n = parseFloat(v);
+    return (isNaN(n) || n < 0) ? 0 : n;
+  }
+  function wonStr(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
+  function man(n){
+    var v = Math.round(n / MAN);
+    return v.toLocaleString("ko-KR") + "만원";
+  }
+  function man1(n){
+    var v = Math.round(n / MAN * 10) / 10;
+    return v.toLocaleString("ko-KR") + "만원";
+  }
+
+  // 실손 차감 + 3% 문턱 + 한도/공제율 적용
+  function core(gross, cats, deduct, applyDeduct){
+    var c = {}, order = KEYS.slice();
+    KEYS.forEach(function(k){ c[k] = Math.max(0, cats[k] || 0); });
+    var total0 = c.gen + c.self + c.pre + c.infer;
+
+    // 1) 실손보험금·환급금 차감 (공제율이 낮은 칸부터)
+    var unapplied = 0;
+    if (applyDeduct && deduct > 0){
+      var left = deduct;
+      for (var i = 0; i < order.length && left > 0; i++){
+        var k = order[i], take = Math.min(c[k], left);
+        c[k] -= take; left -= take;
+      }
+      unapplied = left;
+    }
+    var net = c.gen + c.self + c.pre + c.infer;
+
+    // 2) 3% 문턱 (일반 → 본인 등 → 미숙아 → 난임)
+    var thr = gross * 0.03, rem = thr, cut = {};
+    for (var j = 0; j < order.length; j++){
+      var kk = order[j], t = Math.min(c[kk], Math.max(0, rem));
+      cut[kk] = t; rem -= t;
+    }
+    var genBase = Math.min(c.gen - cut.gen, LIM_GEN);
+    var selfBase = c.self - cut.self;
+    var preBase = c.pre - cut.pre;
+    var inferBase = c.infer - cut.infer;
+
+    var credit = {
+      gen: genBase * RATE.gen,
+      self: selfBase * RATE.self,
+      pre: preBase * RATE.pre,
+      infer: inferBase * RATE.infer
+    };
+    var tax = credit.gen + credit.self + credit.pre + credit.infer;
+    var local = tax * 0.1;
+
+    return {
+      gross:gross, deduct:deduct, applyDeduct:applyDeduct, cats:cats, total0:total0,
+      afterDeduct:c, unapplied:unapplied, net:net, thr:thr, remThr:rem, cut:cut,
+      base:{gen:genBase, self:selfBase, pre:preBase, infer:inferBase},
+      credit:credit, tax:tax, local:local, total:tax + local,
+      overGen: Math.max(0, c.gen - cut.gen - LIM_GEN)
+    };
+  }
+
+  function render(){
+    var gross = num("salary") * MAN;
+    var cats = {
+      self: num("self") * MAN,
+      gen: num("gen") * MAN,
+      pre: num("pre") * MAN,
+      infer: num("infer") * MAN
+    };
+    var deduct = num("deduct") * MAN;
+    var taxLeft = num("tax") * MAN;
+
+    var ok = gross > 0;
+    var D = core(gross, cats, deduct, true);
+    var N = core(gross, cats, (deduct), false);   // 실손 안 뺀 경우
+    var over = N.total - D.total;
+
+    var totalMedical = D.net;
+    var baseSum = D.base.gen + D.base.self + D.base.pre + D.base.infer;
+
+    // KPI1 공제 대상 의료비
+    $("k1").textContent = ok ? man1(baseSum) : "-";
+    if (!ok){
+      $("k1d").textContent = "총급여를 먼저 넣어 주세요.";
+    } else if (baseSum <= 0){
+      $("k1d").innerHTML = "3% 문턱을 못 넘어서 0원이에요.<br>문턱 " + man(D.thr) + "까지 " + man1(D.remThr) + " 남았어요.";
+    } else {
+      $("k1d").innerHTML = "의료비 " + man1(totalMedical) + "에서 문턱 " + man1(D.thr) + "을 뺀 금액이에요.";
+    }
+
+    // KPI2 절세액
+    var shownTax = taxLeft > 0 ? Math.min(D.total, taxLeft) : D.total;
+    $("k2").textContent = ok ? man1(shownTax) : "-";
+    if (!ok){
+      $("k2d").textContent = "총급여를 넣으면 계산돼요.";
+    } else if (taxLeft > 0 && D.total > taxLeft){
+      $("k2d").innerHTML = "계산상 " + man1(D.total) + "인데 <span class='tag no'>낼 세금 한도</span><br>이 공제 전 소득세 " + man(taxLeft) + "까지만 줄어요.";
+    } else {
+      $("k2d").innerHTML = "소득세 " + man(D.tax) + " + 지방소득세 " + man1(D.local) + "<br>낸 세금에서 빼는 금액이에요.";
+    }
+
+    // KPI3 문턱
+    $("k3").textContent = ok ? man(D.thr) : "-";
+    if (!ok){
+      $("k3d").textContent = "총급여를 넣으면 계산돼요.";
+    } else {
+      $("k3d").innerHTML = "총급여 " + man(gross) + "의 3%<br>이 금액을 넘겨 쓴 부분부터 공제돼요.";
+    }
+
+    // KPI4 과다공제 위험
+    if (!ok){
+      $("k4").textContent = "-";
+      $("k4d").textContent = "총급여를 넣으면 계산돼요.";
+    } else if (deduct <= 0){
+      $("k4").textContent = "0원";
+      $("k4d").innerHTML = "<span class='tag ok'>실손 차감 없음</span><br>돌려받은 돈이 없으면 그대로 계산돼요.";
+    } else {
+      $("k4").textContent = man1(over);
+      $("k4d").innerHTML = "실손보험금 " + man(deduct) + "을 안 빼고 신고할 때<br>더 받게 되는 <span class='tag no'>과다공제 위험액</span>이에요.";
+    }
+
+    // rows
+    var r = [];
+    r.push("<div class='row'><span class='l'>1년 동안 쓴 의료비<span class='sm'>실손보험금 빼기 전, 네 칸 합계</span></span><span class='r'>" + man(D.total0) + "</span></div>");
+    if (deduct > 0){
+      r.push("<div class='row'><span class='l'>실손보험금·본인부담상한제 환급금<span class='sm'>실제로 부담한 돈이 아니라서 빼요</span></span><span class='r minus'>-" + man(deduct) + "</span></div>");
+    }
+    r.push("<div class='row'><span class='l'>실제로 부담한 의료비</span><span class='r'>" + man(D.net) + "</span></div>");
+    r.push("<div class='row sum'><span class='l'>3% 문턱<span class='sm'>총급여의 3% · 일반 → 본인 등 → 미숙아 → 난임 순서로 차감</span></span><span class='r minus'>-" + man1(Math.min(D.thr, D.net)) + "</span></div>");
+    if (D.base.gen > 0){
+      r.push("<div class='row'><span class='l'>일반 부양가족 × 15%<span class='sm'>700만원 한도 적용 후</span></span><span class='r'>" + wonStr(D.credit.gen) + "</span></div>");
+    }
+    if (D.base.self > 0){
+      r.push("<div class='row'><span class='l'>본인 등 × 15%<span class='sm'>한도 없음</span></span><span class='r'>" + wonStr(D.credit.self) + "</span></div>");
+    }
+    if (D.base.pre > 0){
+      r.push("<div class='row'><span class='l'>미숙아·선천성이상아 × 20%<span class='sm'>한도 없음</span></span><span class='r'>" + wonStr(D.credit.pre) + "</span></div>");
+    }
+    if (D.base.infer > 0){
+      r.push("<div class='row'><span class='l'>난임시술비 × 30%<span class='sm'>한도 없음</span></span><span class='r'>" + wonStr(D.credit.infer) + "</span></div>");
+    }
+    r.push("<div class='row sum'><span class='l'>소득세 공제 합계</span><span class='r'>" + wonStr(D.tax) + "</span></div>");
+    r.push("<div class='row'><span class='l'>지방소득세 10%</span><span class='r'>" + wonStr(D.local) + "</span></div>");
+    r.push("<div class='row sum'><span class='l'>체감하는 절세액</span><span class='r'>" + wonStr(D.total) + "</span></div>");
+    $("rows").innerHTML = r.join("");
+
+    // advice
+    var adv = $("advice"), h = $("advh"), a1 = "", a2 = "";
+    if (!ok){
+      adv.className = "advice warnbox";
+      h.textContent = "총급여부터 넣어 주세요";
+      a1 = "3% 문턱이 총급여에 달려 있어서, 이 값이 있어야 공제가 시작되는 지점이 나와요.";
+      a2 = "원천징수영수증이나 급여명세서의 과세 대상 급여를 1년치 더한 금액이 총급여예요.";
+    } else if (D.net <= D.thr){
+      adv.className = "advice warnbox";
+      h.textContent = "아직 문턱을 못 넘었어요";
+      a1 = "지금 부담한 의료비가 " + man1(D.net) + "이라 3% 문턱 " + man1(D.thr) + "에 " + man1(D.thr - D.net) + " 모자라요. 이 상태로는 공제가 <b>0원</b>이에요.";
+      a2 = "12월 31일까지 결제하면 올해 의료비로 들어가요. 미뤄 둔 치과 치료나 안경, 한 번 더 가야 할 병원이 있다면 날짜를 당겨 보세요. 진료일이 아니라 <b>돈을 낸 날</b> 기준이에요.";
+    } else if (taxLeft > 0 && D.total > taxLeft){
+      adv.className = "advice warnbox";
+      h.textContent = "공제보다 낼 세금이 적어요";
+      a1 = "계산상 절세액은 " + man1(D.total) + "인데, 이 공제 전 소득세가 " + man(taxLeft) + "이라 그만큼만 줄어요. 남는 금액은 다음 해로 넘어가지 않아요.";
+      a2 = "실제로는 다른 공제(카드·연금저축 등)가 먼저 빠지면 이 금액도 달라져요. 홈택스 연말정산 미리보기에서 전체 공제를 한 번에 보는 게 정확해요.";
+    } else {
+      adv.className = "advice";
+      h.textContent = "실손 뺀 금액으로 다시 한 번 확인하세요";
+      a1 = "병원비를 다 합치면 " + man1(D.total0) + "인데, 실손보험금 " + man(deduct) + "을 빼면 공제 대상은 " + man1(baseSum) + "이에요. 여기 15~30%를 곱해 <b>" + man1(D.total) + "</b>만큼 세금이 줄어요.";
+      a2 = (deduct > 0 && over > 0
+        ? "실손보험금을 안 빼고 신고하면 " + man1(over) + "을 더 받은 것처럼 보여요. 나중에 가산세를 물 수 있으니 간소화자료의 수령액을 꼭 대조하세요."
+        : "안경·콘택트렌즈는 1명당 연 50만원, 산후조리원은 출산 1회당 200만원까지만 넣을 수 있어요. 넘는 금액은 빼고 입력해야 계산이 맞아요.");
+    }
+    $("adv1").innerHTML = a1;
+    $("adv2").innerHTML = a2;
+
+    // table
+    var tb = [];
+    KEYS.forEach(function(k){
+      var on = D.base[k] > 0 ? " class='on'" : "";
+      tb.push("<tr" + on + "><td>" + NAME[k] + "</td><td>" + man1(D.afterDeduct[k] - D.cut[k]) + "</td><td>" + Math.round(RATE[k] * 100) + "%</td><td>" + man(D.credit[k]) + "</td></tr>");
+    });
+    tb.push("<tr><td>합계</td><td>" + man1(baseSum) + "</td><td>-</td><td>" + man(D.tax) + "</td></tr>");
+    $("tbbody").innerHTML = tb.join("");
+    $("tbnote").innerHTML = "‘공제 대상’은 실손보험금과 3% 문턱을 뺀 뒤의 금액이에요. 일반 부양가족 칸은 700만원 한도가 걸려 있어서 실제 한도 초과분 " + man(D.overGen) + "은 빠졌습니다.";
+
+    $("out").hidden = false;
+    reportHeight();
+  }
+
+  // D-day
+  (function(){
+    var now = new Date();
+    var y = now.getFullYear();
+    var end = new Date(y, 11, 31, 23, 59, 59);
+    var el = $("dday");
+    if (now > end){
+      el.className = "dday done";
+      el.textContent = "2026년분은 마감됐어요 · 내년 1월에 간소화자료로 확인";
+      return;
+    }
+    var days = Math.floor((end - now) / 86400000);
+    el.textContent = y + "년 12월 31일 결제 마감 · " + days + "일 남았어요";
+  })();
+
+  $("go").addEventListener("click", render);
+  ["salary","deduct","self","gen","pre","infer","tax"].forEach(function(id){
+    $(id).addEventListener("change", render);
+  });
+
+  function reportHeight(){
+    if (window.innerWidth < 280) return;
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h < 400 || h > 4200) return;
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "careCalcHeight", height: h }, "*"); } catch (e) {}
+  }
+  window.addEventListener("load", function(){ reportHeight(); setTimeout(reportHeight, 500); });
+  window.addEventListener("resize", reportHeight);
+  if (window.ResizeObserver) { try { new ResizeObserver(reportHeight).observe(document.body); } catch (e) {} }
+
+  render();
+})();
+</script>
+</body>
+</html>
