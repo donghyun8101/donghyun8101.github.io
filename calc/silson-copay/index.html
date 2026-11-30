@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6f52">
+<title>실손보험 자기부담금 계산기 (1~4세대)</title>
+<style>
+  :root{
+    --ink:#12211b; --ink2:#43574d; --mint:#eaf6ef; --mint2:#d8ecdf;
+    --green:#2f6f52; --green2:#3f8a67; --line:#e0ebe4; --warn:#b4552f; --warnbg:#fdf1ea;
+    --card:#ffffff; --bg:#f7fbf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.62; -webkit-text-size-adjust:100%;
+    padding:14px 12px 20px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  .eyebrow{margin:0 0 2px;font-size:12px;letter-spacing:.02em;color:var(--green2);font-weight:700}
+  h1{margin:0 0 6px;font-size:21px;line-height:1.32;letter-spacing:-.02em}
+  .sub{margin:0 0 12px;font-size:13.5px;color:var(--ink2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(24,58,42,.045)}
+  .step{margin:0 0 9px;font-size:12px;font-weight:800;color:var(--green);letter-spacing:.01em}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:760px){ .grid.two{grid-template-columns:1fr 1fr} }
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+  label .u{font-weight:500;color:#7b8f84}
+  label .n{display:block;font-size:11.5px;font-weight:600;color:#8a9d92;line-height:1.45;margin-top:1px}
+  input[type=number]{
+    width:100%;margin-top:5px;padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink);
+    border:1px solid #d9e6de;border-radius:11px;background:#fbfdfc;appearance:none;
+  }
+  input[type=number]:focus{outline:2px solid var(--green2);outline-offset:1px;background:#fff}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .seg.three{grid-template-columns:1fr 1fr 1fr}
+  .seg button{
+    padding:12px 6px;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink2);
+    background:#fbfdfc;border:1px solid #d9e6de;border-radius:12px;cursor:pointer;line-height:1.35;
+  }
+  .seg button small{display:block;font-size:11px;font-weight:600;color:#8a9d92;margin-top:1px}
+  .seg button[aria-pressed="true"]{background:var(--mint);border-color:#a9d3ba;color:#1f5340;box-shadow:inset 0 0 0 1px #a9d3ba}
+  .seg button[aria-pressed="true"] small{color:#4e7a63}
+  details{margin-top:4px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green);list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-weight:700}
+  details[open] summary::before{content:"－"}
+  details .grid{margin-top:10px}
+  #out[hidden]{display:none}
+  .kpi{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .kpi{grid-template-columns:1fr 1fr} }
+  .box{border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:#fbfdfc}
+  .box.mint{background:var(--mint);border-color:#cfe6d8}
+  .box .t{font-size:12px;font-weight:800;color:var(--green);margin:0 0 3px}
+  .box .v{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .box .d{font-size:12.5px;color:var(--ink2);margin:4px 0 0}
+  .box .d b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+  th:first-child,td:first-child{text-align:left}
+  thead td{background:var(--mint);font-weight:800;color:#2b5442;font-size:12.5px}
+  tbody tr.best td{background:#fff8e8}
+  td .nm{display:block;font-weight:800;font-size:13px;color:var(--ink);line-height:1.35}
+  td .yr{display:block;font-size:11px;font-weight:600;color:#8a9d92;line-height:1.35}
+  td .won{display:block;font-weight:800;font-size:14px;letter-spacing:-.01em}
+  td .pay{display:block;font-size:11.5px;color:#7b8f84;font-weight:600}
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;vertical-align:1px;margin-left:3px}
+  .tag.ok{background:#d9efe1;color:#24614a}
+  .tag.no{background:#fde8de;color:#a3492a}
+  .rows{margin:12px 0 0;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 1px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .row .l{color:var(--ink2)}
+  .row .r{font-weight:800;white-space:nowrap}
+  .row .r.minus{color:var(--warn)}
+  .row.sum{font-size:14.5px}
+  .row.sum .l{color:var(--ink);font-weight:800}
+  .sm{display:block;font-size:11.5px;line-height:1.42;color:#8a9d92;font-weight:500}
+  .advice{margin:12px 0 0;padding:13px 14px;border-radius:14px;background:var(--mint);border:1px solid #cfe6d8}
+  .advice.warnbox{background:var(--warnbg);border-color:#f3d6c8}
+  .advice .h{font-size:12px;font-weight:800;color:var(--green);letter-spacing:.02em;margin:0 0 5px}
+  .advice.warnbox .h{color:var(--warn)}
+  .advice p{margin:0;font-size:14px;line-height:1.68}
+  .advice p+p{margin-top:7px}
+  .advice b{background:linear-gradient(transparent 62%, #cfead9 62%);padding:0 1px}
+  .advice.warnbox b{background:linear-gradient(transparent 62%, #f7ddcd 62%)}
+  h2.sec{font-size:14px;font-weight:800;margin:2px 0 8px}
+  .foot{margin:10px 2px 0;font-size:11.5px;line-height:1.6;color:#7b8f84}
+  .foot.memo summary{font-size:11.5px;color:#7b8f84;font-weight:600}
+  .foot.memo summary::before{content:"▸";color:#9aa8a0}
+  .foot.memo[open] summary::before{content:"▾"}
+  .foot.memo .body{margin-top:6px;font-size:11.5px;line-height:1.62;color:#7b8f84}
+  .foot.memo .body table{font-size:11.5px;margin:6px 0}
+  .foot.memo .body th,.foot.memo .body td{padding:5px 4px}
+  @media(max-width:430px){
+    body{padding:10px 9px 16px}
+    .card{padding:12px;margin-bottom:10px}
+    h1{font-size:19px}
+    .sub{font-size:12.5px}
+    .box .v{font-size:19px}
+    table{font-size:11.5px}
+    th,td{padding:7px 4px}
+    thead td{font-size:11px}
+    td .nm{font-size:12px}
+    td .won{font-size:12.5px}
+    .seg button{font-size:12.5px;padding:11px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">2026년 기준 · 1~4세대 실손</p>
+  <h1>실손보험 자기부담금 계산기</h1>
+  <p class="sub">병원비를 넣으면 세대별로 얼마 돌려받고 얼마 내는지 나와요.</p>
+
+  <form id="f" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <p class="step">1 · 입원했나요, 통원했나요</p>
+      <div class="seg" id="segMode">
+        <button type="button" data-v="in" aria-pressed="false">입원<small>병원에 머물며 치료</small></button>
+        <button type="button" data-v="out" aria-pressed="true">통원<small>외래·처방조제</small></button>
+      </div>
+    </div>
+
+    <div class="card" id="cardTier">
+      <p class="step">2 · 어느 병원이었나요</p>
+      <div class="seg three" id="segTier">
+        <button type="button" data-v="0" aria-pressed="true">의원<small>동네 의원</small></button>
+        <button type="button" data-v="1" aria-pressed="false">병원<small>중소 병원</small></button>
+        <button type="button" data-v="2" aria-pressed="false">종합·상급<small>종합병원·대학병원</small></button>
+      </div>
+      <p class="foot" style="margin-top:9px">통원 최소공제금액이 병원 규모에 따라 달라져요. 입원이면 이 칸은 쓰지 않아요.</p>
+    </div>
+
+    <div class="card">
+      <p class="step">3 · 얼마를 냈나요 (영수증 금액)</p>
+      <div class="grid">
+        <label for="g">급여 본인부담금 <span class="u">(원)</span>
+          <span class="n">건강보험이 적용된 진료비 중 내가 낸 돈</span>
+          <input id="g" type="number" inputmode="numeric" min="0" step="1000" value="45000">
+        </label>
+        <label for="b1">일반 비급여 <span class="u">(원)</span>
+          <span class="n">건강보험이 안 되는 진료비 · 병실료 차액 등</span>
+          <input id="b1" type="number" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label for="b3">3대 비급여 <span class="u">(원)</span>
+          <span class="n">도수치료·체외충격파·증식치료, 비급여 주사, 비급여 MRI</span>
+          <input id="b3" type="number" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <section id="out" hidden aria-live="polite">
+    <div class="card">
+      <div class="kpi">
+        <div class="box mint">
+          <p class="t">영수증 합계</p>
+          <p class="v" id="k1">-</p>
+          <p class="d" id="k1d"></p>
+        </div>
+        <div class="box">
+          <p class="t">세대 간 차이</p>
+          <p class="v" id="k2">-</p>
+          <p class="d" id="k2d"></p>
+        </div>
+      </div>
+
+      <h2 class="sec" style="margin:16px 0 4px">세대별로 이만큼 갈라져요</h2>
+      <table>
+        <thead>
+          <tr><td>세대</td><td>돌려받는 돈</td><td>내 부담</td></tr>
+        </thead>
+        <tbody id="tbbody"></tbody>
+      </table>
+      <p class="foot" id="tbnote"></p>
+
+      <div class="advice" id="advice">
+        <p class="h" id="advh">이 숫자에서 봐야 할 것</p>
+        <p id="adv1"></p>
+        <p id="adv2"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">계산 과정</h2>
+      <div class="rows" id="rows"></div>
+      <details class="foot memo">
+        <summary>세대별 기준값과 근거</summary>
+        <div class="body">
+          <table>
+            <thead><tr><td>세대</td><td>입원</td><td>통원 공제</td></tr></thead>
+            <tbody>
+              <tr><td>1세대</td><td>0% (손보)</td><td>5천원</td></tr>
+              <tr><td>2세대 표준형</td><td>20%</td><td>1만·1.5만·2만 vs 20%</td></tr>
+              <tr><td>2세대 선택형Ⅱ</td><td>급여10·비급여20%</td><td>정액 vs 급여10%+비급여20%</td></tr>
+              <tr><td>3세대</td><td>급여10·비급여20%</td><td>정액 vs 급여10%+비급여20%</td></tr>
+              <tr><td>4세대</td><td>급여20·비급여30%</td><td>급여 1만·2만 vs 20% / 비급여 3만 vs 30%</td></tr>
+            </tbody>
+          </table>
+          금융위원회·금융감독원 보도자료(2021.6.29 4세대 출시, 2026.5.6 5세대 출시)와 보험업감독업무시행세칙 [별표15] 실손의료보험 표준약관, 생명보험협회 공시실 자료를 기준으로 했어요. 2세대는 2013년 표준형·선택형Ⅱ 약관, 3세대는 2017년 4월 판 약관의 공제 방식을 따랐어요.
+        </div>
+      </details>
+      <p class="foot">
+        계산 결과는 참고용이에요. 실제 지급액은 가입한 상품의 약관·특약, 입원 필요성 인정 여부, 보험사 심사에 따라 달라져요.
+        통원은 회당 보장한도(2·3세대 30만원, 4세대 20만원)가 있어서 계산보다 적게 나올 수 있고, 입원 자기부담이 1년에 200만원을 넘으면 넘는 금액은 따로 돌려받아요(4세대는 급여만).
+        2026년 5월부터 판매된 5세대(급여 통원은 건강보험 본인부담률 연동, 비중증 비급여 50%)는 이 계산기에 넣지 않았어요.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { mode:"out", tier:0 };
+
+  function $(id){ return document.getElementById(id); }
+  function num(id){
+    var el = $(id);
+    if (!el) return 0;
+    var v = (el.value || "").replace(/[^0-9.]/g, "");
+    var n = parseFloat(v);
+    return (isNaN(n) || n < 0) ? 0 : n;
+  }
+  function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
+  function pct(n, base){
+    if (!base) return "0%";
+    return Math.round(n / base * 100) + "%";
+  }
+
+  var GENS = [
+    { id:"g1",  name:"1세대",        yr:"2009.9 이전" },
+    { id:"g2s", name:"2세대 표준형",  yr:"2013~2017.3" },
+    { id:"g2c", name:"2세대 선택형Ⅱ", yr:"2015.9~2017.3" },
+    { id:"g3",  name:"3세대 착한실손", yr:"2017.4~2021.6" },
+    { id:"g4",  name:"4세대",        yr:"2021.7~2026.5" }
+  ];
+
+  // 통원 최소공제금액 (의원, 병원, 종합·상급)
+  var MIN_OUT = {
+    g1:  [5000, 5000, 5000],
+    g2s: [10000, 15000, 20000],
+    g2c: [10000, 15000, 20000],
+    g3:  [10000, 15000, 20000],
+    g4:  [10000, 10000, 20000]
+  };
+
+  function calc(id, inMode, tier, G, B1, B3){
+    var B = B1 + B3, total = G + B, minOut = MIN_OUT[id][tier];
+    var ded = 0, parts = [];
+
+    if (id === "g1"){
+      if (inMode){ ded = 0; parts.push(["자기부담 0% (손해보험사 상품 기준)", 0]); }
+      else {
+        ded = Math.min(minOut, total);
+        parts.push(["통원·약제 합산 5,000원 공제", ded]);
+      }
+    } else if (id === "g2s"){
+      if (inMode){ ded = 0.2 * total; parts.push(["급여·비급여 20%", ded]); }
+      else {
+        var byRate = 0.2 * total;
+        ded = Math.max(minOut, byRate);
+        parts.push([won(minOut) + " vs 20%(" + won(byRate) + ") 중 큰 금액", ded]);
+      }
+    } else if (id === "g2c"){
+      var rate2c = 0.1 * G + 0.2 * B;
+      if (inMode){ ded = rate2c; parts.push(["급여 10% + 비급여 20%", ded]); }
+      else {
+        ded = Math.max(minOut, rate2c);
+        parts.push([won(minOut) + " vs 급여10%+비급여20%(" + won(rate2c) + ") 중 큰 금액", ded]);
+      }
+    } else if (id === "g3"){
+      var main3 = 0.1 * G + 0.2 * B1;
+      var spec3 = B3 > 0 ? Math.max(20000, 0.3 * B3) : 0;
+      if (inMode){
+        ded = main3 + spec3;
+        parts.push(["주계약 급여 10% + 일반 비급여 20%", main3]);
+        if (spec3 > 0) parts.push(["3대 비급여 특약 2만원 vs 30% 중 큰 금액", spec3]);
+      } else {
+        var d3main = Math.max(minOut, main3);
+        ded = d3main + spec3;
+        parts.push([won(minOut) + " vs 급여10%+일반비급여20%(" + won(main3) + ") 중 큰 금액", d3main]);
+        if (spec3 > 0) parts.push(["3대 비급여 특약 2만원 vs 30% 중 큰 금액", spec3]);
+      }
+    } else {
+      if (inMode){
+        ded = 0.2 * G + 0.3 * B;
+        parts.push(["급여 20%", 0.2 * G]);
+        if (B > 0) parts.push(["비급여 30%", 0.3 * B]);
+      } else {
+        var dg = G > 0 ? Math.min(G, Math.max(minOut, 0.2 * G)) : 0;
+        var db = B > 0 ? Math.min(B, Math.max(30000, 0.3 * B)) : 0;
+        ded = dg + db;
+        parts.push(["급여 " + won(minOut) + " vs 20% 중 큰 금액", dg]);
+        if (B > 0) parts.push(["비급여 3만원 vs 30% 중 큰 금액", db]);
+      }
+    }
+
+    ded = Math.min(ded, total);
+    return { id:id, ded:Math.round(ded), pay:Math.round(total - ded), parts:parts };
+  }
+
+  function render(){
+    var inMode = state.mode === "in";
+    var G = Math.round(num("g")), B1 = Math.round(num("b1")), B3 = Math.round(num("b3"));
+    var total = G + B1 + B3;
+
+    $("cardTier").style.display = inMode ? "none" : "";
+
+    var res = GENS.map(function(g){ return calc(g.id, inMode, state.tier, G, B1, B3); });
+    var pays = res.map(function(r){ return r.pay; });
+    var best = Math.max.apply(null, pays), worst = Math.min.apply(null, pays);
+    var bestIdx = pays.indexOf(best);
+
+    // KPI
+    $("k1").textContent = won(total);
+    $("k1d").innerHTML = (inMode ? "입원" : "통원 · " + ["의원", "병원", "종합·상급병원"][state.tier])
+      + " 기준<br>급여 " + won(G) + " + 비급여 " + won(B1 + B3);
+
+    $("k2").textContent = won(best - worst);
+    $("k2d").innerHTML = best > 0
+      ? "가장 많이 받는 세대 " + won(best) + "<br>가장 적게 받는 세대 " + won(worst)
+      : "금액을 넣으면 계산돼요.";
+
+    // table
+    var tb = [];
+    res.forEach(function(r, i){
+      var cls = (i === bestIdx && total > 0) ? " class='best'" : "";
+      tb.push("<tr" + cls + "><td><span class='nm'>" + GENS[i].name
+        + (i === bestIdx && total > 0 ? "<span class='tag ok'>최다</span>" : "")
+        + "</span><span class='yr'>" + GENS[i].yr + "</span></td>"
+        + "<td><span class='won'>" + won(r.pay) + "</span><span class='pay'>진료비의 " + pct(r.pay, total) + "</span></td>"
+        + "<td><span class='won'>" + won(r.ded) + "</span><span class='pay'>" + pct(r.ded, total) + "</span></td></tr>");
+    });
+    $("tbbody").innerHTML = tb.join("");
+    $("tbnote").innerHTML = "‘내 부담’은 영수증 금액에서 공제된 뒤 내가 그대로 떠안는 돈이에요. 같은 병원비라도 세대에 따라 이만큼 벌어져요.";
+
+    // advice
+    var adv = $("advice"), h = $("advh"), a1 = "", a2 = "";
+    if (total <= 0){
+      adv.className = "advice warnbox";
+      h.textContent = "금액을 먼저 넣어 주세요";
+      a1 = "영수증의 급여 본인부담금과 비급여 금액을 넣으면 세대별로 계산돼요.";
+      a2 = "급여는 건강보험이 적용된 진료비 중 내가 낸 돈이고, 비급여는 건강보험이 안 되는 부분이에요.";
+    } else {
+      adv.className = "advice";
+      var g4 = res[4], g1 = res[0];
+      if (inMode){
+        h.textContent = "입원은 비율로 깎여요";
+        a1 = "이번 입원비 " + won(total) + "이면 1세대는 <b>" + won(g1.pay) + "</b>을 돌려받고, 4세대는 <b>" + won(g4.pay) + "</b>이에요. 1세대와 4세대 차이가 " + won(g1.pay - g4.pay) + " 나요.";
+        a2 = (B1 + B3 > 0)
+          ? "비급여가 " + won(B1 + B3) + " 섞여 있어요. 4세대는 이 부분을 30% 떼고, 1세대는 자기부담 없이 다 돌려받는 구조라 차이가 크게 벌어져요."
+          : "급여만 있으면 세대 간 차이는 본인부담률 0%·10%·20%에서 갈려요.";
+      } else {
+        h.textContent = "통원은 공제금액이 먼저 깎여요";
+        if (total < 20000){
+          a1 = "진료비가 " + won(total) + "으로 적어서, 비율보다 최소공제금액이 더 크게 작동해요. 2세대 이후로는 <b>" + won(res[1].ded) + "</b>을 떼고 나머지를 받아요.";
+          a2 = "그래서 몇천원짜리 진료는 어느 세대든 돌려받는 돈이 비슷해요. 1세대만 5,000원 공제라 조금 더 받고요.";
+        } else {
+          a1 = "이번 통원비 " + won(total) + "이면 1세대는 <b>" + won(g1.pay) + "</b>, 3세대는 <b>" + won(res[3].pay) + "</b>, 4세대는 <b>" + won(g4.pay) + "</b>을 돌려받아요.";
+          a2 = (B3 > 0)
+            ? "3대 비급여 " + won(B3) + "은 3세대에서 특약으로 따로 2만원·30%가 빠져요. 특약에 안 들었으면 아예 보상 대상이 아니에요."
+            : "병원 규모를 바꿔 보면 최소공제금액이 달라져서 결과도 조금씩 움직여요.";
+        }
+      }
+    }
+    $("adv1").innerHTML = a1;
+    $("adv2").innerHTML = a2;
+
+    // rows: 공제 내역 by generation
+    var r = [];
+    res.forEach(function(x, i){
+      var detail = x.parts.map(function(p){ return p[0] + " → " + won(p[1]); }).join(" · ");
+      r.push("<div class='row'><span class='l'>" + GENS[i].name + " 공제<span class='sm'>" + detail + "</span></span><span class='r minus'>-" + won(x.ded) + "</span></div>");
+    });
+    $("rows").innerHTML = r.join("");
+
+    $("out").hidden = false;
+    reportHeight();
+  }
+
+  function segBind(id, key, cast){
+    var box = $(id);
+    box.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || !box.contains(b)) return;
+      var v = b.getAttribute("data-v");
+      state[key] = cast ? cast(v) : v;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      render();
+    });
+  }
+
+  segBind("segMode", "mode");
+  segBind("segTier", "tier", function(v){ return parseInt(v, 10) || 0; });
+
+  ["g","b1","b3"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+
+  function reportHeight(){
+    if (window.innerWidth < 280) return;
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h < 400 || h > 4200) return;
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type:"careCalcHeight", height:h }, "*"); } catch (e) {}
+  }
+  window.addEventListener("load", function(){ reportHeight(); setTimeout(reportHeight, 500); });
+  window.addEventListener("resize", reportHeight);
+  if (window.ResizeObserver) { try { new ResizeObserver(reportHeight).observe(document.body); } catch (e) {} }
+
+  render();
+})();
+</script>
+</body>
+</html>
