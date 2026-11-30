@@ -410,7 +410,7 @@
     });
     tb.push("<tr><td>합계</td><td>" + man1(baseSum) + "</td><td>-</td><td>" + man(D.tax) + "</td></tr>");
     $("tbbody").innerHTML = tb.join("");
-    $("tbnote").innerHTML = "‘공제 대상’은 실손보험금과 3% 문턱을 뺀 뒤의 금액이에요. 일반 부양가족 칸은 700만원 한도가 걸려 있어서 실제 한도 초과분 " + man(D.overGen) + "은 빠졌습니다.";
+    $("tbnote").innerHTML = "‘공제 대상’은 실손보험금과 3% 문턱을 뺀 뒤의 금액이에요. 일반 부양가족 칸은 700만원까지만 인정돼요." + (D.overGen > 0 ? " 한도 초과분 " + man(D.overGen) + "은 빠졌어요." : "");
 
     $("out").hidden = false;
     reportHeight();
