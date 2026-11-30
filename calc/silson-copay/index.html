@@ -234,7 +234,7 @@
   }
 
   var GENS = [
-    { id:"g1",  name:"1세대",        yr:"2009.9 이전" },
+    { id:"g1",  name:"1세대",        yr:"2009.9 이전 · 손보 0%" },
     { id:"g2s", name:"2세대 표준형",  yr:"2013~2017.3" },
     { id:"g2c", name:"2세대 선택형Ⅱ", yr:"2015.9~2017.3" },
     { id:"g3",  name:"3세대 착한실손", yr:"2017.4~2021.6" },
@@ -255,11 +255,12 @@
     var ded = 0, parts = [];
 
     if (id === "g1"){
-      if (inMode){ ded = 0; parts.push(["자기부담 0% (손해보험사 상품 기준)", 0]); }
+      if (inMode){ ded = 0; parts.push(["자기부담 0% (손해보험사 상품)", 0]); }
       else {
         ded = Math.min(minOut, total);
         parts.push(["통원·약제 합산 5,000원 공제", ded]);
       }
+      parts.push(["생보사 상품은 입원 20%, 통원 5천원 공제 후 20%가 빠져요", null]);
     } else if (id === "g2s"){
       if (inMode){ ded = 0.2 * total; parts.push(["급여·비급여 20%", ded]); }
       else {
@@ -354,7 +355,7 @@
         h.textContent = "입원은 비율로 깎여요";
         a1 = "이번 입원비 " + won(total) + "이면 1세대는 <b>" + won(g1.pay) + "</b>을 돌려받고, 4세대는 <b>" + won(g4.pay) + "</b>이에요. 1세대와 4세대 차이가 " + won(g1.pay - g4.pay) + " 나요.";
         a2 = (B1 + B3 > 0)
-          ? "비급여가 " + won(B1 + B3) + " 섞여 있어요. 4세대는 이 부분을 30% 떼고, 1세대는 자기부담 없이 다 돌려받는 구조라 차이가 크게 벌어져요."
+          ? "비급여가 " + won(B1 + B3) + " 섞여 있어요. 4세대는 이 부분을 30% 떼고, 1세대(손해보험사 상품)는 자기부담 없이 다 돌려받는 구조라 차이가 크게 벌어져요."
           : "급여만 있으면 세대 간 차이는 본인부담률 0%·10%·20%에서 갈려요.";
       } else {
         h.textContent = "통원은 공제금액이 먼저 깎여요";
@@ -375,7 +376,7 @@
     // rows: 공제 내역 by generation
     var r = [];
     res.forEach(function(x, i){
-      var detail = x.parts.map(function(p){ return p[0] + " → " + won(p[1]); }).join(" · ");
+      var detail = x.parts.map(function(p){ return p[1] === null ? p[0] : p[0] + " → " + won(p[1]); }).join(" · ");
       r.push("<div class='row'><span class='l'>" + GENS[i].name + " 공제<span class='sm'>" + detail + "</span></span><span class='r minus'>-" + won(x.ded) + "</span></div>");
     });
     $("rows").innerHTML = r.join("");
