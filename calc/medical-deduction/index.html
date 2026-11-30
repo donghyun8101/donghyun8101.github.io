@@ -392,7 +392,9 @@
     } else {
       adv.className = "advice";
       h.textContent = "실손 뺀 금액으로 다시 한 번 확인하세요";
-      a1 = "병원비를 다 합치면 " + man1(D.total0) + "인데, 실손보험금 " + man(deduct) + "을 빼면 공제 대상은 " + man1(baseSum) + "이에요. 여기 15~30%를 곱해 <b>" + man1(D.total) + "</b>만큼 세금이 줄어요.";
+      a1 = "병원비를 다 합치면 " + man1(D.total0) + (deduct > 0
+        ? "인데, 실손보험금 " + man(deduct) + "을 빼면 공제 대상은 " + man1(baseSum) + "이에요."
+        : "이고, 총급여 3%인 " + man1(D.thr) + "을 빼면 공제 대상은 " + man1(baseSum) + "이에요.") + " 여기 15~30%를 곱해 <b>" + man1(D.total) + "</b>만큼 세금이 줄어요.";
       a2 = (deduct > 0 && over > 0
         ? "실손보험금을 안 빼고 신고하면 " + man1(over) + "을 더 받은 것처럼 보여요. 나중에 가산세를 물 수 있으니 간소화자료의 수령액을 꼭 대조하세요."
         : "안경·콘택트렌즈는 1명당 연 50만원, 산후조리원은 출산 1회당 200만원까지만 넣을 수 있어요. 넘는 금액은 빼고 입력해야 계산이 맞아요.");
@@ -432,6 +434,7 @@
   $("go").addEventListener("click", render);
   ["salary","deduct","self","gen","pre","infer","tax"].forEach(function(id){
     $(id).addEventListener("change", render);
+    $(id).addEventListener("input", render);
   });
 
   function reportHeight(){
