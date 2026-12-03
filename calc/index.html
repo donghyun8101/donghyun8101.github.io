@@ -95,14 +95,19 @@
   @media(min-width:900px){ .cards{grid-template-columns:1fr 1fr 1fr} }
   .card{display:flex}
   .card[hidden]{display:none}
-  .card-link{
-    display:flex; flex-direction:column; width:100%; padding:18px 18px 16px;
+  .card-box{
+    display:flex; flex-direction:column; width:100%; overflow:hidden;
     background:var(--card); border:1px solid var(--line); border-radius:18px;
-    text-decoration:none; box-shadow:var(--shadow);
+    box-shadow:var(--shadow);
     transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  .card-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:#b9e2d8}
-  .card-link:focus-visible{outline:2px solid var(--teal2); outline-offset:3px}
+  .card-box:hover{transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:#b9e2d8}
+  .card-box:focus-within{border-color:#b9e2d8}
+  .card-link{
+    display:flex; flex-direction:column; flex:1 1 auto; width:100%;
+    padding:18px 18px 15px; text-decoration:none;
+  }
+  .card-link:focus-visible{outline:2px solid var(--teal2); outline-offset:-4px; border-radius:14px}
   .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px}
   .icon{
     display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto;
@@ -126,7 +131,20 @@
     border-top:1px dashed var(--line); font-size:13px; font-weight:800; color:var(--teal);
   }
   .card-go .arrow{transition:transform .18s ease}
-  .card-link:hover .card-go .arrow{transform:translateX(3px)}
+  .card-box:hover .card-go .arrow{transform:translateX(3px)}
+
+  /* 가이드 글 링크 (계산기 카드와 분리된 별도 링크) */
+  .card-guide{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:11px 18px 12px; font-size:12.5px; font-weight:800; letter-spacing:-.01em;
+    color:var(--teal-deep); text-decoration:none;
+    background:#f8fcfb; border-top:1px solid var(--line);
+    transition:background .16s, color .16s;
+  }
+  .card-guide .ext{font-size:12px; font-weight:700; color:var(--ink3); transition:color .16s}
+  .card-guide:hover{background:var(--mint); color:var(--teal)}
+  .card-guide:hover .ext{color:var(--teal)}
+  .card-guide:focus-visible{outline:2px solid var(--teal2); outline-offset:-3px}
 
   /* ── footer ─────────────────────────── */
   .foot{
@@ -153,7 +171,7 @@
 
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; animation:none !important}
-    .card-link:hover{transform:none}
+    .card-box:hover{transform:none}
   }
 </style>
 </head>
@@ -167,7 +185,7 @@
     <ul class="hero-meta">
       <li>로그인 없이 바로 계산</li>
       <li>오늘 기준 세법·약관 반영</li>
-      <li>결과는 화면에서 바로 확인</li>
+      <li>계산기마다 설명 글 링크</li>
     </ul>
   </header>
 
@@ -181,63 +199,88 @@
     <ul class="cards" id="cards">
 
       <li class="card" data-tag="tax">
-        <a class="card-link" href="/calc/card-deduction/" aria-label="2026 연말정산 신용·체크카드 소득공제 계산기 열기">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">🧾</span>
-            <span class="badge tax">연말정산</span>
-          </div>
-          <h2>2026 연말정산<br>신용·체크카드 소득공제 계산기</h2>
-          <p>총급여 25% 문턱을 넘겼는지, 카드·현금영수증으로 환급액이 얼마인지 바로 확인해요.</p>
-          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        <div class="card-box">
+          <a class="card-link" href="/calc/card-deduction/" aria-label="2026 연말정산 신용·체크카드 소득공제 계산기 열기">
+            <div class="card-top">
+              <span class="icon" aria-hidden="true">🧾</span>
+              <span class="badge tax">연말정산</span>
+            </div>
+            <h2>2026 연말정산<br>신용·체크카드 소득공제 계산기</h2>
+            <p>총급여 25% 문턱을 넘겼는지, 카드·현금영수증으로 환급액이 얼마인지 바로 확인해요.</p>
+            <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="card-guide" href="https://claim-care-note.tistory.com/10" target="_blank" rel="noopener">
+            가이드 글 보기 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </li>
 
       <li class="card" data-tag="tax">
-        <a class="card-link" href="/calc/rent-deduction/" aria-label="2026 연말정산 월세 세액공제 계산기 열기">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">🏠</span>
-            <span class="badge tax">연말정산</span>
-          </div>
-          <h2>2026 연말정산<br>월세 세액공제 계산기</h2>
-          <p>연 1,000만 원 한도 기준 세액공제액과 총급여 구간별 15%·17% 공제를 계산해요.</p>
-          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        <div class="card-box">
+          <a class="card-link" href="/calc/rent-deduction/" aria-label="2026 연말정산 월세 세액공제 계산기 열기">
+            <div class="card-top">
+              <span class="icon" aria-hidden="true">🏠</span>
+              <span class="badge tax">연말정산</span>
+            </div>
+            <h2>2026 연말정산<br>월세 세액공제 계산기</h2>
+            <p>연 1,000만 원 한도 기준 세액공제액과 총급여 구간별 15%·17% 공제를 계산해요.</p>
+            <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="card-guide" href="https://claim-care-note.tistory.com/12" target="_blank" rel="noopener">
+            가이드 글 보기 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </li>
 
       <li class="card" data-tag="tax">
-        <a class="card-link" href="/calc/pension-deduction/" aria-label="2026 연금저축·IRP 세액공제 계산기 열기">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">🏦</span>
-            <span class="badge tax">연말정산</span>
-          </div>
-          <h2>2026 연금저축·IRP<br>세액공제 계산기</h2>
-          <p>12월 31일 막차 납입 전에, 지금 넣으면 연말정산에서 돌려받는 환급액을 계산해요.</p>
-          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        <div class="card-box">
+          <a class="card-link" href="/calc/pension-deduction/" aria-label="2026 연금저축·IRP 세액공제 계산기 열기">
+            <div class="card-top">
+              <span class="icon" aria-hidden="true">🏦</span>
+              <span class="badge tax">연말정산</span>
+            </div>
+            <h2>2026 연금저축·IRP<br>세액공제 계산기</h2>
+            <p>12월 31일 막차 납입 전에, 지금 넣으면 연말정산에서 돌려받는 환급액을 계산해요.</p>
+            <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="card-guide" href="https://claim-care-note.tistory.com/13" target="_blank" rel="noopener">
+            가이드 글 보기 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </li>
 
       <li class="card" data-tag="tax">
-        <a class="card-link" href="/calc/medical-deduction/" aria-label="2026 연말정산 의료비 세액공제 계산기 열기">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">🏥</span>
-            <span class="badge tax">연말정산</span>
-          </div>
-          <h2>2026 연말정산<br>의료비 세액공제 계산기</h2>
-          <p>실손보험금을 뺀 뒤 총급여 3%를 넘는 병원비만 골라 공제액을 계산해요.</p>
-          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        <div class="card-box">
+          <a class="card-link" href="/calc/medical-deduction/" aria-label="2026 연말정산 의료비 세액공제 계산기 열기">
+            <div class="card-top">
+              <span class="icon" aria-hidden="true">🏥</span>
+              <span class="badge tax">연말정산</span>
+            </div>
+            <h2>2026 연말정산<br>의료비 세액공제 계산기</h2>
+            <p>실손보험금을 뺀 뒤 총급여 3%를 넘는 병원비만 골라 공제액을 계산해요.</p>
+            <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="card-guide" href="https://claim-care-note.tistory.com/14" target="_blank" rel="noopener">
+            가이드 글 보기 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </li>
 
       <li class="card" data-tag="insurance">
-        <a class="card-link" href="/calc/silson-copay/" aria-label="2026 실손보험 자기부담금 계산기 1~4세대 열기">
-          <div class="card-top">
-            <span class="icon" aria-hidden="true">💊</span>
-            <span class="badge insurance">실손·보험</span>
-          </div>
-          <h2>2026 실손보험 자기부담금 계산기<br>(1~4세대)</h2>
-          <p>입원·통원, 급여·비급여별 예상 보험금과 세대별 차이를 한 번에 비교해요.</p>
-          <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        <div class="card-box">
+          <a class="card-link" href="/calc/silson-copay/" aria-label="2026 실손보험 자기부담금 계산기 1~4세대 열기">
+            <div class="card-top">
+              <span class="icon" aria-hidden="true">💊</span>
+              <span class="badge insurance">실손·보험</span>
+            </div>
+            <h2>2026 실손보험 자기부담금 계산기<br>(1~4세대)</h2>
+            <p>입원·통원, 급여·비급여별 예상 보험금과 세대별 차이를 한 번에 비교해요.</p>
+            <span class="card-go">계산하러 가기 <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+          <a class="card-guide" href="https://claim-care-note.tistory.com/15" target="_blank" rel="noopener">
+            가이드 글 보기 <span class="ext" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </li>
 
     </ul>
