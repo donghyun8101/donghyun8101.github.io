@@ -1435,11 +1435,11 @@
   /* ────────── 데모 응답 생성 ────────── */
   function detectTopic(t){
     const s = String(t||'');
-    if(/검토|리스크|기준|체크|누락|불일치|품질|리뷰|감사|대조/.test(s)) return 'review';
+    if(/일정|약속|알림|캘린더|회의|마감|시간|오늘|내일|모레|다음\s*주|이번\s*주|월요일|화요일|수요일|목요일|금요일|토요일|일요일/.test(s)) return 'schedule';
+    if(/검토|리스크|기준|체크|누락|불일치|품질|감사|대조/.test(s)) return 'review';
     if(/문서|보고서|기획|제안서|가이드|초안|작성|카피|발표|슬라이드|공지|요약/.test(s)) return 'doc';
     if(/구매|견적|비품|주문|결제|예산|계약|발주|업체|가격|예약/.test(s)) return 'purchase';
     if(/스크립트|서버|자동화|크론|파일|폴더|깃|github|배포|코드|API|데이터/.test(s)) return 'tech';
-    if(/일정|약속|알림|캘린더|회의|마감|시간/.test(s)) return 'schedule';
     return 'general';
   }
   function shortText(t){
